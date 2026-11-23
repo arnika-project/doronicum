@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 470" width="1040" height="470" role="img" aria-label="SKIP: initiator and responder encryptor share a key">
+  <title>SKIP: initiator and responder encryptor share a key</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .p { font-weight: 700; font-size: 13px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #57606a; }
+    .sae { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .life { stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 5; }
+    .req { stroke: #1f2328; stroke-width: 1.6; fill: none; }
+    .res { stroke: #57606a; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; }
+    .qkd { stroke: #8250df; stroke-width: 2; fill: none; }
+    .ext { stroke: #bc4c00; stroke-width: 2; fill: none; }
+    .oob { stroke: #1a7f37; stroke-width: 2.2; fill: none; stroke-dasharray: 9 5; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; stroke: #0d1117; }
+    .p { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .sae { fill: #151b23; stroke: #656c76; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .life { stroke: #3d444d; }
+    .req { stroke: #e6edf3; }
+    .res { stroke: #9198a1; }
+    .qkd { stroke: #a371f7; }
+    .ext { stroke: #f0883e; }
+    .oob { stroke: #3fb950; }
+    [fill="#1a7f37"] { fill: #3fb950; }
+    [fill="#1f2328"] { fill: #e6edf3; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#8250df"] { fill: #a371f7; }
+    [fill="#bc4c00"] { fill: #f0883e; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#8250df"] { stroke: #a371f7; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="a-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker>
+    <marker id="a-res" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+    <marker id="a-qkd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8250df"/></marker>
+    <marker id="a-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker>
+    <marker id="a-oob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a7f37"/></marker>
+  </defs>
+
+  <rect x="1" y="1" width="1038" height="468" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">SKIP: initiator and responder encryptor share a key</text>
+  <text x="1010" y="36" class="c" text-anchor="end">make up · KP alice at kme-a, KP bob at kme-b</text>
+  <path d="M120 104V420" class="life"/>
+  <rect x="40" y="54" width="160" height="50" rx="8" class="sae"/>
+  <text x="120" y="76" class="b" text-anchor="middle">initiator</text>
+  <text x="120" y="94" class="m" text-anchor="middle">alice&#x27;s encryptor</text>
+  <path d="M390 104V420" class="life"/>
+  <rect x="310" y="54" width="160" height="50" rx="8" class="kms"/>
+  <text x="390" y="76" class="b" text-anchor="middle">KP alice</text>
+  <text x="390" y="94" class="m" text-anchor="middle">kme-a :8444</text>
+  <path d="M650 104V420" class="life"/>
+  <rect x="570" y="54" width="160" height="50" rx="8" class="kms"/>
+  <text x="650" y="76" class="b" text-anchor="middle">KP bob</text>
+  <text x="650" y="94" class="m" text-anchor="middle">kme-b :8445</text>
+  <path d="M920 104V420" class="life"/>
+  <rect x="840" y="54" width="160" height="50" rx="8" class="sae"/>
+  <text x="920" y="76" class="b" text-anchor="middle">responder</text>
+  <text x="920" y="94" class="m" text-anchor="middle">bob&#x27;s encryptor</text>
+  <path d="M122 150H388" class="req" marker-end="url(#a-req)"/>
+  <text x="255.0" y="142" text-anchor="middle">① GET /capabilities</text>
+  <text x="255.0" y="166" class="c" text-anchor="middle">localSystemID alice, remoteSystemID [bob]</text>
+  <path d="M122 214H388" class="req" marker-end="url(#a-req)"/>
+  <text x="255.0" y="206" text-anchor="middle">② GET /key?remoteSystemID=bob</text>
+  <text x="255.0" y="230" class="c" text-anchor="middle">default 256 bits · &amp;size=…</text>
+  <path d="M388 264H122" class="res" marker-end="url(#a-res)"/>
+  <text x="255.0" y="256" class="m" text-anchor="middle">③ {keyId, key} (hex)</text>
+  <path d="M390 260H650M390 268H650" stroke="#8250df" stroke-width="2"/>
+  <text x="520.0" y="256" text-anchor="middle">same key at both KPs</text>
+  <path d="M122 320H918" class="oob" marker-end="url(#a-oob)"/>
+  <text x="520.0" y="312" text-anchor="middle">④ keyId to the responder</text>
+  <text x="520.0" y="336" class="c" text-anchor="middle">IKEv2 PPK_IDENTITY (RFC 8784)</text>
+  <path d="M918 378H652" class="req" marker-end="url(#a-req)"/>
+  <text x="785.0" y="370" text-anchor="middle">⑤ GET /key/{keyId}?remoteSystemID=alice</text>
+  <text x="785.0" y="394" class="c" text-anchor="middle">names the issuing KP</text>
+  <path d="M652 428H918" class="res" marker-end="url(#a-res)"/>
+  <text x="785.0" y="420" class="m" text-anchor="middle">⑥ the same key, then zeroized</text>
+  <g transform="translate(0 448)">
+    <path d="M30 0H64" class="req"/>
+    <text x="72" y="4" class="m">request</text>
+    <path d="M146 0H180" class="res"/>
+    <text x="188" y="4" class="m">response</text>
+    <path d="M268 -4H302M268 4H302" stroke="#8250df" stroke-width="2"/>
+    <text x="310" y="4" class="m">both KMEs hold the key (QKD link)</text>
+    <path d="M555 0H589" class="oob"/>
+    <text x="597" y="4" class="m">outside the API (e.g. IKEv2)</text>
+  </g>
+</svg>

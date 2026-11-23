@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-label="The PKI qkdpki makes: one CA signs KME certificates, SAE certificates and certificates from CSRs; each comes as files, and each kind of encryptor imports one set of them (import profiles P12, PEM-ENC, PEM, CSR, PSK)">
+  <title>The PKI: certificates, files and import profiles</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .g { font-weight: 700; font-size: 12px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #57606a; }
+    .ca { fill: #fff8e5; stroke: #bf8700; stroke-width: 1.8; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .sae { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .pr { fill: #e3f5f2; stroke: #1a7f74; stroke-width: 1.3; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .g { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .ca { fill: #2b2111; stroke: #d29922; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .sae { fill: #151b23; stroke: #656c76; }
+    .pr { fill: #0c2b27; stroke: #3fb9a8; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="518" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">The PKI qkdpki makes</text>
+  <text x="930" y="36" class="c" text-anchor="end">pki/certs/ · qkdpki list</text>
+
+  <!-- CA -->
+  <rect x="300" y="56" width="360" height="74" rx="10" class="ca"/>
+  <text x="480" y="80" class="b" text-anchor="middle">CA · ca.crt, ca.key, ca.crl</text>
+  <text x="480" y="100" class="m" text-anchor="middle">RSA 4096, CA:TRUE, keyCertSign + cRLSign, key identifier</text>
+  <text x="480" y="118" class="c" text-anchor="middle">qkdpki init · rotate-ca</text>
+  <path d="M480 130V150H155V170" class="ln" marker-end="url(#ah)"/>
+  <path d="M480 150V170" class="ln" marker-end="url(#ah)"/>
+  <path d="M480 150H805V170" class="ln" marker-end="url(#ah)"/>
+
+  <!-- KME -->
+  <rect x="30" y="172" width="250" height="150" rx="8" class="kms"/>
+  <text x="155" y="196" class="b" text-anchor="middle">KME certificate</text>
+  <text x="155" y="214" class="c" text-anchor="middle">server-&lt;kme-id&gt;.crt (+ CA)</text>
+  <text x="155" y="236" class="m" text-anchor="middle">CN = KME ID</text>
+  <text x="155" y="253" class="m" text-anchor="middle">SAN: KME ID, localhost, 127.0.0.1,</text>
+  <text x="155" y="269" class="m" text-anchor="middle">every --ip / --dns</text>
+  <text x="155" y="287" class="m" text-anchor="middle">serverAuth + clientAuth (ETSI 020)</text>
+  <text x="155" y="309" class="c" text-anchor="middle">qkdpki server · on the KME</text>
+
+  <!-- SAE -->
+  <rect x="355" y="172" width="250" height="150" rx="8" class="sae"/>
+  <text x="480" y="196" class="b" text-anchor="middle">SAE certificate</text>
+  <text x="480" y="214" class="c" text-anchor="middle">client-&lt;sae-id&gt;.crt</text>
+  <text x="480" y="236" class="m" text-anchor="middle">CN = SAE ID (ETSI 014 identity;</text>
+  <text x="480" y="253" class="m" text-anchor="middle">SKIP: any name)</text>
+  <text x="480" y="271" class="m" text-anchor="middle">clientAuth</text>
+  <text x="480" y="289" class="c" text-anchor="middle">.key .enc.key .p12</text>
+  <text x="480" y="309" class="c" text-anchor="middle">qkdpki client · on the encryptor</text>
+
+  <!-- CSR -->
+  <rect x="680" y="172" width="250" height="150" rx="8" class="sae"/>
+  <text x="805" y="196" class="b" text-anchor="middle">from a CSR</text>
+  <text x="805" y="214" class="c" text-anchor="middle">&lt;name&gt;.crt</text>
+  <text x="805" y="236" class="m" text-anchor="middle">the key never leaves the device</text>
+  <text x="805" y="253" class="m" text-anchor="middle">RSA ≥ 2048 or EC ≥ 256</text>
+  <text x="805" y="271" class="m" text-anchor="middle">--cn sets the SAE ID</text>
+  <text x="805" y="309" class="c" text-anchor="middle">qkdpki sign</text>
+
+  <text x="30" y="350" class="g">IMPORT PROFILES: WHAT AN ENCRYPTOR TAKES (docs/QKDPKI.md §2)</text>
+
+  <rect x="30" y="362" width="172" height="102" rx="8" class="pr"/>
+  <text x="116" y="386" class="b" text-anchor="middle">P12</text>
+  <text x="116" y="406" class="c" text-anchor="middle">client-&lt;sae&gt;.p12</text>
+  <text x="116" y="422" class="c" text-anchor="middle">+ ca.crt</text>
+  <text x="116" y="446" class="m" text-anchor="middle">3DES, root CA inside</text>
+
+  <rect x="212" y="362" width="172" height="102" rx="8" class="pr"/>
+  <text x="298" y="386" class="b" text-anchor="middle">PEM-ENC</text>
+  <text x="298" y="406" class="c" text-anchor="middle">.crt + .enc.key</text>
+  <text x="298" y="422" class="c" text-anchor="middle">+ ca.crt</text>
+  <text x="298" y="446" class="m" text-anchor="middle">FIPS mode, no plain keys</text>
+
+  <rect x="394" y="362" width="172" height="102" rx="8" class="pr"/>
+  <text x="480" y="386" class="b" text-anchor="middle">PEM</text>
+  <text x="480" y="406" class="c" text-anchor="middle">.crt + .key</text>
+  <text x="480" y="422" class="c" text-anchor="middle">+ ca.crt</text>
+  <text x="480" y="446" class="m" text-anchor="middle">no PKCS#12 import</text>
+
+  <rect x="576" y="362" width="172" height="102" rx="8" class="pr"/>
+  <text x="662" y="386" class="b" text-anchor="middle">CSR</text>
+  <text x="662" y="406" class="c" text-anchor="middle">&lt;name&gt;.crt</text>
+  <text x="662" y="422" class="c" text-anchor="middle">+ ca.crt</text>
+  <text x="662" y="446" class="m" text-anchor="middle">key made on the device</text>
+
+  <rect x="758" y="362" width="172" height="102" rx="8" class="pr"/>
+  <text x="844" y="386" class="b" text-anchor="middle">PSK</text>
+  <text x="844" y="406" class="c" text-anchor="middle">identity + hex key</text>
+  <text x="844" y="422" class="c" text-anchor="middle">psk.txt</text>
+  <text x="844" y="446" class="m" text-anchor="middle">SKIP over TLS-PSK</text>
+
+  <text x="30" y="492" class="m">qkdpki export &lt;sae&gt; --out &lt;dir&gt; writes every file of one encryptor into one directory (--pass, --p12 modern).</text>
+  <text x="30" y="510" class="m">How the encryptor checks the KME certificate (CN = KME ID, address in the SAN, CN = address, pinning, SNI): rules N1–N5.</text>
+</svg>

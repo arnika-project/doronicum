@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="One doronicum process natively: it is both KMEs of a pair, serving SAEs CONSA and CONSB over ETSI 014 and the SKIP Key Providers Alice and Bob over plain HTTP on LISTEN">
+  <title>A first look: one doronicum process</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #57606a; }
+    .sae { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .sae { fill: #151b23; stroke: #656c76; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="298" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">A first look: one process, no settings</text>
+  <text x="930" y="36" class="c" text-anchor="end">LISTEN=127.0.0.1:8080 doronicum</text>
+
+  <rect x="30" y="64" width="230" height="74" rx="8" class="sae"/>
+  <text x="145" y="88" class="b" text-anchor="middle">SAE CONSA · KP Alice</text>
+  <text x="145" y="108" class="m" text-anchor="middle">master / initiator</text>
+  <text x="145" y="126" class="c" text-anchor="middle">enc_keys · /key</text>
+
+  <rect x="700" y="64" width="230" height="74" rx="8" class="sae"/>
+  <text x="815" y="88" class="b" text-anchor="middle">SAE CONSB · KP Bob</text>
+  <text x="815" y="108" class="m" text-anchor="middle">backup / responder</text>
+  <text x="815" y="126" class="c" text-anchor="middle">dec_keys · /key/{keyId}</text>
+
+  <rect x="330" y="64" width="300" height="160" rx="10" class="kms"/>
+  <text x="480" y="90" class="b" text-anchor="middle">doronicum</text>
+  <text x="480" y="110" class="m" text-anchor="middle">one process = both KMEs of a pair</text>
+  <text x="480" y="136" class="c" text-anchor="middle">KME_ID=CONSA</text>
+  <text x="480" y="154" class="c" text-anchor="middle">SAE_IDS=CONSA,CONSB</text>
+  <text x="480" y="172" class="c" text-anchor="middle">SKIP_LOCAL_ID=Alice</text>
+  <text x="480" y="190" class="c" text-anchor="middle">SKIP_REMOTE_ID=Bob</text>
+  <text x="480" y="212" class="m" text-anchor="middle">plain HTTP on LISTEN (:8080)</text>
+
+  <path d="M262 101H328" class="ln" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <path d="M632 101H698" class="ln" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text x="295" y="92" class="m" text-anchor="middle">HTTP</text>
+  <text x="665" y="92" class="m" text-anchor="middle">HTTP</text>
+
+  <text x="30" y="258" class="m">A key requested by CONSA (or Alice) is fetched by CONSB (or Bob) from the same process, once. No certificates: the caller is the</text>
+  <text x="30" y="276" class="m">SAE of the pair not named in the path. For devices on a network, use certificates and one KME per host (native pair).</text>
+</svg>

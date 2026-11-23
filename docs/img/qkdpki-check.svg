@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="qkdpki check on the encryptor's host: with only ca.crt and the encryptor's certificate, it connects to the KME like the encryptor, then checks TLS, chain, names, CN, the client certificate and one HTTP request; each step is an OK, WARN or FAIL line">
+  <title>qkdpki check from the encryptor's host</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .g { font-weight: 700; font-size: 12px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #57606a; }
+    .host { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .pk { fill: #fff8e5; stroke: #bf8700; stroke-width: 1.5; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .st { fill: #e3f5f2; stroke: #1a7f74; stroke-width: 1.3; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .g { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .host { fill: #151b23; stroke: #656c76; }
+    .pk { fill: #2b2111; stroke: #d29922; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .st { fill: #0c2b27; stroke: #3fb9a8; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="418" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">Testing TLS to doronicum from the encryptor's side</text>
+  <text x="930" y="36" class="c" text-anchor="end">docs/QKDPKI.md §3.25</text>
+
+  <!-- encryptor host -->
+  <rect x="30" y="60" width="300" height="150" rx="10" class="host"/>
+  <text x="180" y="84" class="b" text-anchor="middle">the encryptor's host</text>
+  <text x="180" y="102" class="m" text-anchor="middle">or any host in its network position</text>
+  <rect x="48" y="114" width="264" height="82" rx="6" class="pk"/>
+  <text x="180" y="134" class="c" text-anchor="middle">qkdpki (one static binary)</text>
+  <text x="180" y="152" class="c" text-anchor="middle">ca.crt</text>
+  <text x="180" y="170" class="c" text-anchor="middle">client-sae-a.p12 | .crt + .key</text>
+  <text x="180" y="188" class="m" text-anchor="middle">no PKI, no ca.key</text>
+
+  <path d="M330 135H626" class="ln" marker-end="url(#ah)"/>
+  <text x="478" y="124" class="m" text-anchor="middle">TLS, as the encryptor: --tls, --sni, --client</text>
+  <text x="478" y="152" class="c" text-anchor="middle">--get /api/v1/keys/sae-b/status</text>
+
+  <!-- KME -->
+  <rect x="628" y="60" width="302" height="150" rx="10" class="kms"/>
+  <text x="779" y="84" class="b" text-anchor="middle">doronicum · kme-a</text>
+  <text x="779" y="106" class="c" text-anchor="middle">10.0.0.11:8444</text>
+  <text x="779" y="130" class="m" text-anchor="middle">server-kme-a.crt + CA</text>
+  <text x="779" y="148" class="m" text-anchor="middle">asks for a client certificate</text>
+  <text x="779" y="166" class="m" text-anchor="middle">ETSI 014: CN → SAE ID</text>
+  <text x="779" y="190" class="c" text-anchor="middle">log: [INFO] [200] GET … [CN=sae-a,…]</text>
+
+  <text x="30" y="242" class="g">WHAT CHECK TESTS, IN ORDER (ONE OK / WARN / FAIL LINE EACH)</text>
+  <rect x="30" y="252" width="142" height="86" rx="8" class="st"/>
+  <text x="101" y="274" class="b" text-anchor="middle">① connect</text>
+  <text x="101" y="294" class="m" text-anchor="middle">route, port,</text>
+  <text x="101" y="310" class="m" text-anchor="middle">TLS version,</text>
+  <text x="101" y="326" class="m" text-anchor="middle">cipher suite</text>
+  <rect x="182" y="252" width="142" height="86" rx="8" class="st"/>
+  <text x="253" y="274" class="b" text-anchor="middle">② chain</text>
+  <text x="253" y="294" class="m" text-anchor="middle">leaf + CA,</text>
+  <text x="253" y="310" class="m" text-anchor="middle">valid up to</text>
+  <text x="253" y="326" class="m" text-anchor="middle">ca.crt; revoked?</text>
+  <rect x="334" y="252" width="142" height="86" rx="8" class="st"/>
+  <text x="405" y="274" class="b" text-anchor="middle">③ names</text>
+  <text x="405" y="294" class="m" text-anchor="middle">address or</text>
+  <text x="405" y="310" class="m" text-anchor="middle">--sni in the SAN</text>
+  <text x="405" y="326" class="m" text-anchor="middle">(N2, N5)</text>
+  <rect x="486" y="252" width="142" height="86" rx="8" class="st"/>
+  <text x="557" y="274" class="b" text-anchor="middle">④ CN</text>
+  <text x="557" y="294" class="m" text-anchor="middle">= --kme-id</text>
+  <text x="557" y="310" class="m" text-anchor="middle">(N1, or N3 with</text>
+  <text x="557" y="326" class="m" text-anchor="middle">the address)</text>
+  <rect x="638" y="252" width="142" height="86" rx="8" class="st"/>
+  <text x="709" y="274" class="b" text-anchor="middle">⑤ client cert</text>
+  <text x="709" y="294" class="m" text-anchor="middle">asked for?</text>
+  <text x="709" y="310" class="m" text-anchor="middle">given? accepted?</text>
+  <text x="709" y="326" class="m" text-anchor="middle">(mutual TLS)</text>
+  <rect x="790" y="252" width="140" height="86" rx="8" class="st"/>
+  <text x="860" y="274" class="b" text-anchor="middle">⑥ --get</text>
+  <text x="860" y="294" class="m" text-anchor="middle">200 + body,</text>
+  <text x="860" y="310" class="m" text-anchor="middle">401: CN is no</text>
+  <text x="860" y="326" class="m" text-anchor="middle">SAE of this KME</text>
+
+  <text x="30" y="368" class="m">Exit code 1 on any FAIL. --debug prints each step on stderr: the CA loaded, TLS offered and negotiated, the full peer chain,</text>
+  <text x="30" y="386" class="m">whether the KME asked for a client certificate, the verified chain, the HTTP headers; never key material.</text>
+  <text x="30" y="406" class="c">TLS-PSK ports: openssl s_client -psk_identity &lt;id&gt; -psk &lt;hexkey&gt; (qkdpki has no TLS-PSK)</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" width="1000" height="250" role="img" aria-label="What a make seq target does: start, wait, test, collect logs">
+  <title>What make seq-* does</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #57606a; }
+    .st { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .st { fill: #151b23; stroke: #656c76; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#e3f5f2"] { fill: #0c2b27; }
+    [fill="#e8f0fe"] { fill: #0d2340; }
+    [fill="#faf7ff"] { fill: #1d1430; }
+    [fill="#fff8e5"] { fill: #2b2111; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#1a5fd0"] { stroke: #4493f8; }
+    [stroke="#1a7f74"] { stroke: #3fb9a8; }
+    [stroke="#8250df"] { stroke: #a371f7; }
+    [stroke="#bf8700"] { stroke: #d29922; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="248" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">What make seq-… does</text>
+
+  <rect x="20" y="62" width="168" height="114" rx="8" class="st"/>
+  <text x="104" y="88" class="b" text-anchor="middle">make seq-…</text>
+  <text x="104" y="110" class="m" text-anchor="middle">one setup, one</text>
+  <text x="104" y="126" class="m" text-anchor="middle">protocol, one transport</text>
+  <text x="104" y="150" class="c" text-anchor="middle">seq-all: every cell</text>
+
+  <path d="M188 119H214" class="ln" marker-end="url(#ah)"/>
+  <rect x="216" y="62" width="180" height="114" rx="8" fill="#e8f0fe" stroke="#1a5fd0" stroke-width="1.5"/>
+  <text x="306" y="88" class="b" text-anchor="middle">① start</text>
+  <text x="306" y="106" class="c" text-anchor="middle">make pki: qkdpki setup</text>
+  <text x="306" y="121" class="c" text-anchor="middle">docker compose up</text>
+  <text x="306" y="136" class="c" text-anchor="middle">DEBUG=true</text>
+  <text x="306" y="151" class="c" text-anchor="middle">http tls tlsx psk caddy</text>
+  <text x="306" y="167" class="m" text-anchor="middle">new link seeds</text>
+
+  <path d="M396 119H422" class="ln" marker-end="url(#ah)"/>
+  <rect x="424" y="62" width="160" height="114" rx="8" fill="#e3f5f2" stroke="#1a7f74" stroke-width="1.5"/>
+  <text x="504" y="88" class="b" text-anchor="middle">② wait</text>
+  <text x="504" y="110" class="m" text-anchor="middle">until every SAE</text>
+  <text x="504" y="126" class="m" text-anchor="middle">port answers</text>
+  <text x="504" y="144" class="c" text-anchor="middle">/capabilities</text>
+
+  <path d="M584 119H610" class="ln" marker-end="url(#ah)"/>
+  <rect x="612" y="62" width="160" height="114" rx="8" fill="#faf7ff" stroke="#8250df" stroke-width="1.5"/>
+  <text x="692" y="88" class="b" text-anchor="middle">③ test</text>
+  <text x="692" y="110" class="c" text-anchor="middle">ci/test-*.sh</text>
+  <text x="692" y="128" class="m" text-anchor="middle">numbered cases,</text>
+  <text x="692" y="144" class="m" text-anchor="middle">[PASS] / [FAIL] each</text>
+
+  <path d="M772 119H798" class="ln" marker-end="url(#ah)"/>
+  <rect x="800" y="62" width="180" height="114" rx="8" fill="#fff8e5" stroke="#bf8700" stroke-width="1.5"/>
+  <text x="890" y="88" class="b" text-anchor="middle">④ collect</text>
+  <text x="890" y="110" class="m" text-anchor="middle">tests.log + one log</text>
+  <text x="890" y="126" class="m" text-anchor="middle">per container, also</text>
+  <text x="890" y="142" class="m" text-anchor="middle">when a test fails; report.md</text>
+  <text x="890" y="160" class="c" text-anchor="middle">build/logs/&lt;run&gt;/&lt;seq&gt;/</text>
+
+  <text x="500" y="210" class="m" text-anchor="middle">Afterwards the setup keeps running: test by hand, then make logs (snapshot), make trace KEY=… (one key), make down.</text>
+  <text x="500" y="232" class="c" text-anchor="middle">exit code = test result · last line of tests.log: == seq-…: PASSED / FAILED, logs in …</text>
+</svg>

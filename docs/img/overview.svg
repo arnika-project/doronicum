@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 400" width="1060" height="400" role="img" aria-label="doronicum at a glance: key consumers call doronicum over its built-in TLS (or a Caddy proxy), doronicum talks to other KMEs; key material from the KeyBackend; qkdpki makes the PKI for all of them">
+  <title>doronicum at a glance</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .g { font-weight: 700; font-size: 12px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #57606a; }
+    .q { fill: #8250df; font-weight: 700; font-size: 12px; }
+    .o { fill: #bc4c00; font-weight: 700; font-size: 12px; }
+    .sae { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .g { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .q { fill: #a371f7; }
+    .o { fill: #f0883e; }
+    .sae { fill: #151b23; stroke: #656c76; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#bc4c00"] { fill: #f0883e; }
+    [fill="#e3f5f2"] { fill: #0c2b27; }
+    [fill="#e8f0fe"] { fill: #0d2340; }
+    [fill="#f6f8fa"] { fill: #151b23; }
+    [fill="#fff4ec"] { fill: #33200f; }
+    [fill="#fff8e5"] { fill: #2b2111; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#1a5fd0"] { stroke: #4493f8; }
+    [stroke="#1a7f74"] { stroke: #3fb9a8; }
+    [stroke="#8250df"] { stroke: #a371f7; }
+    [stroke="#8c959f"] { stroke: #656c76; }
+    [stroke="#bc4c00"] { stroke: #f0883e; }
+    [stroke="#bf8700"] { stroke: #d29922; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker>
+  </defs>
+  <rect x="1" y="1" width="1058" height="398" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">doronicum at a glance</text>
+  <text x="1030" y="36" class="c" text-anchor="end">a QKD KMS simulator: no QKD hardware needed</text>
+
+  <!-- consumers -->
+  <text x="30" y="70" class="g">QKD KEY CONSUMERS</text>
+  <rect x="30" y="80" width="210" height="58" rx="8" class="sae"/>
+  <text x="135" y="104" class="b" text-anchor="middle">encryptors</text>
+  <text x="135" y="124" class="m" text-anchor="middle">firewalls, routers, switches</text>
+  <rect x="30" y="150" width="210" height="58" rx="8" class="sae"/>
+  <text x="135" y="174" class="b" text-anchor="middle">Arnika</text>
+  <text x="135" y="194" class="m" text-anchor="middle">open-source key agent</text>
+  <rect x="30" y="220" width="210" height="58" rx="8" class="sae"/>
+  <text x="135" y="244" class="b" text-anchor="middle">tests</text>
+  <text x="135" y="264" class="c" text-anchor="middle">ci/test-*.sh, curl</text>
+
+  <path d="M240 109H262V249H240M262 179H314" class="ln" marker-end="url(#ah)"/>
+
+  <!-- doronicum -->
+  <rect x="298" y="62" width="536" height="248" rx="10" fill="#e8f0fe" stroke="#1a5fd0" stroke-width="1.5"/>
+  <text x="566" y="88" class="b" text-anchor="middle">doronicum (one per KME, one static binary)</text>
+  <rect x="316" y="102" width="200" height="194" rx="6" fill="#e3f5f2" stroke="#1a7f74"/>
+  <text x="416" y="122" text-anchor="middle" font-weight="700">built-in TLS</text>
+  <text x="416" y="142" class="m" text-anchor="middle">mutual TLS 1.2 / 1.3</text>
+  <text x="416" y="158" class="m" text-anchor="middle">client cert CN → SAE ID</text>
+  <text x="416" y="174" class="m" text-anchor="middle">tlsx (-tags tlsx)</text>
+  <text x="416" y="190" class="m" text-anchor="middle">FIPS 140-3 (FIPS=1)</text>
+  <text x="416" y="212" class="c" text-anchor="middle">:8444… SAEs</text>
+  <text x="416" y="227" class="c" text-anchor="middle">:9445… ETSI 020</text>
+  <text x="416" y="256" class="m" text-anchor="middle">or none: plain HTTP</text>
+  <text x="416" y="274" class="m" text-anchor="middle">or a Caddy proxy in front</text>
+
+  <path d="M516 179H550" class="ln" marker-end="url(#ah)"/>
+
+  <rect x="552" y="102" width="264" height="40" rx="6" fill="#ffffff" stroke="#1a5fd0"/>
+  <text x="684" y="119" text-anchor="middle" font-weight="700">ETSI GS QKD 014</text>
+  <text x="684" y="135" class="c" text-anchor="middle">/api/v1/keys/{SAE}/…</text>
+  <rect x="552" y="150" width="264" height="40" rx="6" fill="#ffffff" stroke="#1a5fd0"/>
+  <text x="684" y="167" text-anchor="middle" font-weight="700">SKIP</text>
+  <text x="684" y="183" class="c" text-anchor="middle">/capabilities /key /entropy</text>
+  <rect x="552" y="198" width="264" height="40" rx="6" fill="#fff4ec" stroke="#bc4c00"/>
+  <text x="684" y="215" text-anchor="middle" font-weight="700">ETSI GS QKD 020</text>
+  <text x="684" y="231" class="c" text-anchor="middle">/kmapi (KME ↔ KME)</text>
+  <rect x="552" y="248" width="264" height="48" rx="6" fill="#f6f8fa" stroke="#8c959f" stroke-dasharray="4 3"/>
+  <text x="684" y="267" class="m" text-anchor="middle">key pool, every key delivered once</text>
+  <text x="684" y="284" class="c" text-anchor="middle">KeyBackend: Simulated (HKDF, seed)</text>
+
+  <!-- other KMEs -->
+  <text x="878" y="70" class="g">OTHER KMEs</text>
+  <rect x="878" y="80" width="152" height="70" rx="8" fill="#e8f0fe" stroke="#1a5fd0" stroke-width="1.5"/>
+  <text x="954" y="106" class="b" text-anchor="middle">peer KME</text>
+  <text x="954" y="126" class="m" text-anchor="middle">same QKD network</text>
+  <text x="954" y="142" class="c" text-anchor="middle">KEY_SEED</text>
+  <path d="M834 111H878M834 119H878" stroke="#8250df" stroke-width="2.2"/>
+  <text x="856" y="102" class="q" text-anchor="middle">QKD</text>
+
+  <rect x="878" y="186" width="152" height="70" rx="8" fill="#e8f0fe" stroke="#1a5fd0" stroke-width="1.5"/>
+  <text x="954" y="212" class="b" text-anchor="middle">interworking KME</text>
+  <text x="954" y="232" class="m" text-anchor="middle">other QKD network</text>
+  <text x="954" y="248" class="c" text-anchor="middle">no shared secret</text>
+  <path d="M818 218H876" stroke="#bc4c00" stroke-width="2.2" marker-start="url(#ao)" marker-end="url(#ao)"/>
+  <text x="954" y="278" class="o" text-anchor="middle">ETSI 020 · TLS 1.3</text>
+
+  <!-- PKI -->
+  <rect x="30" y="330" width="1000" height="50" rx="8" fill="#fff8e5" stroke="#bf8700" stroke-width="1.5"/>
+  <text x="50" y="352" font-weight="700">qkdpki</text>
+  <text x="112" y="352" class="m">the PKI of the lab: one CA (ca.crt), KME certificates (CN = KME ID), SAE certificates (CN = SAE ID), CSRs, TLS-PSK keys</text>
+  <text x="112" y="370" class="c">qkdpki setup → ca.crt, server-&lt;kme&gt;, client-&lt;sae&gt; · re-IP, rename, renew, revoke, check (docker: make pki)</text>
+  <path d="M135 330V280M416 330V298M954 330V258" stroke="#bf8700" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+</svg>

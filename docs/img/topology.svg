@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 270" width="1140" height="270" role="img" aria-label="Topology: kme-a and kme-b form QKD network 1, kme-c and kme-d QKD network 2, kme-b and kme-c share an interworking node">
+  <title>Topology: two QKD networks, one interworking node</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .g { font-weight: 700; font-size: 12px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #57606a; }
+    .q { fill: #8250df; font-weight: 700; font-size: 12px; }
+    .o { fill: #bc4c00; font-weight: 700; font-size: 12px; }
+    .sae { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .ln { stroke: #57606a; stroke-width: 1.6; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .g { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .q { fill: #a371f7; }
+    .o { fill: #f0883e; }
+    .sae { fill: #151b23; stroke: #656c76; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .ln { stroke: #9198a1; }
+    [fill="#bc4c00"] { fill: #f0883e; }
+    [fill="#faf7ff"] { fill: #1d1430; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#8250df"] { stroke: #a371f7; }
+    [stroke="#bc4c00"] { stroke: #f0883e; }
+    [stroke="#c8b3f5"] { stroke: #6e40c9; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker>
+  </defs>
+  <rect x="1" y="1" width="1138" height="268" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">Topology: two QKD networks, one interworking node</text>
+  <text x="1110" y="36" class="c" text-anchor="end">docker/network-abcd.json</text>
+
+  <rect x="186" y="58" width="346" height="150" rx="12" fill="#faf7ff" stroke="#c8b3f5"/>
+  <text x="200" y="78" class="g">QKD network 1 · links [a, b] · KEY_SEED_AB</text>
+  <rect x="608" y="58" width="346" height="150" rx="12" fill="#faf7ff" stroke="#c8b3f5"/>
+  <text x="940" y="78" class="g" text-anchor="end">QKD network 2 · links [c, d] · KEY_SEED_CD</text>
+  <rect x="390" y="94" width="360" height="100" rx="10" fill="none" stroke="#bc4c00" stroke-width="1.4" stroke-dasharray="7 4"/>
+  <text x="570" y="186" class="o" text-anchor="middle">interworking node · interop [b, c]</text>
+
+  <!-- nodes -->
+  <rect x="20" y="114" width="120" height="56" rx="8" class="sae"/>
+  <text x="80" y="138" class="b" text-anchor="middle">sae-a</text><text x="80" y="157" class="m" text-anchor="middle">alice</text>
+  <rect x="200" y="114" width="120" height="56" rx="8" class="kms"/>
+  <text x="260" y="138" class="b" text-anchor="middle">kme-a</text><text x="260" y="157" class="c" text-anchor="middle">node a</text>
+  <rect x="400" y="114" width="120" height="56" rx="8" class="kms"/>
+  <text x="460" y="138" class="b" text-anchor="middle">kme-b</text><text x="460" y="157" class="c" text-anchor="middle">node b · bob</text>
+  <rect x="620" y="114" width="120" height="56" rx="8" class="kms"/>
+  <text x="680" y="138" class="b" text-anchor="middle">kme-c</text><text x="680" y="157" class="c" text-anchor="middle">node c · clara</text>
+  <rect x="820" y="114" width="120" height="56" rx="8" class="kms"/>
+  <text x="880" y="138" class="b" text-anchor="middle">kme-d</text><text x="880" y="157" class="c" text-anchor="middle">node d</text>
+  <rect x="1000" y="114" width="120" height="56" rx="8" class="sae"/>
+  <text x="1060" y="138" class="b" text-anchor="middle">sae-d</text><text x="1060" y="157" class="m" text-anchor="middle">dave</text>
+
+  <!-- links -->
+  <path d="M140 142H200M940 142H1000" class="ln"/>
+  <text x="170" y="134" class="m" text-anchor="middle">014</text>
+  <text x="170" y="160" class="m" text-anchor="middle">SKIP</text>
+  <text x="970" y="134" class="m" text-anchor="middle">014</text>
+  <text x="970" y="160" class="m" text-anchor="middle">SKIP</text>
+  <path d="M320 138H400M320 146H400M740 138H820M740 146H820" stroke="#8250df" stroke-width="2.2"/>
+  <text x="360" y="128" class="q" text-anchor="middle">QKD link</text>
+  <text x="780" y="128" class="q" text-anchor="middle">QKD link</text>
+  <path d="M524 142H616" stroke="#bc4c00" stroke-width="2.2" marker-start="url(#ao)" marker-end="url(#ao)"/>
+  <text x="570" y="130" class="o" text-anchor="middle">ETSI 020</text>
+
+  <text x="570" y="236" class="m" text-anchor="middle">make up runs network 1 only (docker/network-ab.json) · make up-etsi020 runs all four</text>
+  <text x="570" y="254" class="m" text-anchor="middle">Every node also has its own SAE and KP: sae-b/bob, sae-c/clara. Any two of them can share a key.</text>
+</svg>

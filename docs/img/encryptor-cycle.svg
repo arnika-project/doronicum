@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" role="img" aria-label="The encryptor test cycle: pick a scenario, certificates with qkdpki, start and wait, self-check, configure the encryptor, observe the logs, judge; on failure, triage and repeat">
+  <title>The encryptor test cycle</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #57606a; }
+    .o { fill: #bc4c00; font-weight: 700; font-size: 12px; }
+    .st { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .pk { fill: #fff8e5; stroke: #bf8700; stroke-width: 1.5; }
+    .en { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .ju { fill: #e3f5f2; stroke: #1a7f74; stroke-width: 1.8; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .o { fill: #f0883e; }
+    .st { fill: #0d2340; stroke: #4493f8; }
+    .pk { fill: #2b2111; stroke: #d29922; }
+    .en { fill: #151b23; stroke: #656c76; }
+    .ju { fill: #0c2b27; stroke: #3fb9a8; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#bc4c00"] { fill: #f0883e; }
+    [fill="#fff4ec"] { fill: #33200f; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#bc4c00"] { stroke: #f0883e; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="328" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">Testing an encryptor against doronicum</text>
+  <text x="930" y="36" class="c" text-anchor="end">docs/ENCRYPTORS.md · AGENTS.md §5</text>
+
+  <!-- row 1 -->
+  <rect x="30" y="60" width="210" height="100" rx="8" class="st"/>
+  <text x="135" y="84" class="b" text-anchor="middle">① scenario</text>
+  <text x="135" y="106" class="m" text-anchor="middle">ETSI 014 or SKIP, pair or</text>
+  <text x="135" y="122" class="m" text-anchor="middle">across ETSI 020, TLS or PSK</text>
+  <text x="135" y="144" class="c" text-anchor="middle">make up FRONT=tls [PSK=1]</text>
+  <path d="M240 110H264" class="ln" marker-end="url(#ah)"/>
+
+  <rect x="266" y="60" width="210" height="100" rx="8" class="pk"/>
+  <text x="371" y="84" class="b" text-anchor="middle">② certificates</text>
+  <text x="371" y="104" class="c" text-anchor="middle">qkdpki setup kme-a=&lt;ip&gt;</text>
+  <text x="371" y="120" class="c" text-anchor="middle">  client:&lt;sae&gt;</text>
+  <text x="371" y="136" class="c" text-anchor="middle">qkdpki export &lt;sae&gt;</text>
+  <text x="371" y="152" class="c" text-anchor="middle">qkdpki psk &lt;id&gt;</text>
+  <path d="M476 110H500" class="ln" marker-end="url(#ah)"/>
+
+  <rect x="502" y="60" width="200" height="100" rx="8" class="st"/>
+  <text x="602" y="84" class="b" text-anchor="middle">③ start, wait</text>
+  <text x="602" y="106" class="c" text-anchor="middle">DEBUG=true make up …</text>
+  <text x="602" y="124" class="c" text-anchor="middle">ci/wait.sh &lt;urls&gt;</text>
+  <text x="602" y="146" class="m" text-anchor="middle">30 s per KME</text>
+  <path d="M702 110H726" class="ln" marker-end="url(#ah)"/>
+
+  <rect x="728" y="60" width="202" height="100" rx="8" class="st"/>
+  <text x="829" y="84" class="b" text-anchor="middle">④ self-check</text>
+  <text x="829" y="104" class="c" text-anchor="middle">curl enc_keys / dec_keys</text>
+  <text x="829" y="120" class="c" text-anchor="middle">qkdpki check &lt;ip&gt;:8444</text>
+  <text x="829" y="136" class="c" text-anchor="middle">  --kme-id kme-a</text>
+  <text x="829" y="152" class="m" text-anchor="middle">setup proven before the device</text>
+  <path d="M829 160V184H135V206" class="ln" marker-end="url(#ah)"/>
+
+  <!-- row 2 -->
+  <rect x="30" y="208" width="210" height="88" rx="8" class="en"/>
+  <text x="135" y="232" class="b" text-anchor="middle">⑤ the encryptor</text>
+  <text x="135" y="252" class="m" text-anchor="middle">KME URL, SAE IDs or KPs,</text>
+  <text x="135" y="268" class="m" text-anchor="middle">ca.crt + its files, key size</text>
+  <text x="135" y="284" class="m" text-anchor="middle">in bits; wait 2 re-keys</text>
+  <path d="M240 252H264" class="ln" marker-end="url(#ah)"/>
+
+  <rect x="266" y="208" width="210" height="88" rx="8" class="st"/>
+  <text x="371" y="232" class="b" text-anchor="middle">⑥ observe</text>
+  <text x="371" y="252" class="c" text-anchor="middle">docker logs … | grep INFO</text>
+  <text x="371" y="268" class="c" text-anchor="middle">make logs</text>
+  <text x="371" y="284" class="c" text-anchor="middle">make trace KEY=&lt;id&gt;</text>
+  <path d="M476 252H500" class="ln" marker-end="url(#ah)"/>
+
+  <rect x="502" y="208" width="200" height="88" rx="8" class="ju"/>
+  <text x="602" y="232" class="b" text-anchor="middle">⑦ judge</text>
+  <text x="602" y="252" class="m" text-anchor="middle">[200] from the right identity,</text>
+  <text x="602" y="268" class="m" text-anchor="middle">each key fetched once, new keys</text>
+  <text x="602" y="284" class="m" text-anchor="middle">per re-key, tunnel up, no errors</text>
+  <path d="M702 252H726" stroke="#bc4c00" stroke-width="1.6" fill="none" marker-end="url(#ao)"/>
+
+  <rect x="728" y="208" width="202" height="88" rx="8" fill="#fff4ec" stroke="#bc4c00" stroke-width="1.5"/>
+  <text x="829" y="232" class="b" text-anchor="middle">fails? triage</text>
+  <text x="829" y="252" class="m" text-anchor="middle">matching seq-… cell first:</text>
+  <text x="829" y="268" class="m" text-anchor="middle">it passes → the encryptor</text>
+  <text x="829" y="284" class="m" text-anchor="middle">deviates; report, never relax</text>
+  <text x="714" y="244" class="o" text-anchor="middle">no</text>
+  <text x="30" y="318" class="m">Optional ⑧ robustness: freeze, pause or stop a KME (FREEZE_A, docker pause/stop) and watch the encryptor fall back and recover.</text>
+</svg>

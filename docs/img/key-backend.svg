@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="Key material: the protocol APIs call the KME, the KME asks the KeyBackend port for bytes; the default adapter Simulated derives them with HKDF from the link seed; other adapters can replace it">
+  <title>KeyBackend: the interchangeable source of key material</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .g { font-weight: 700; font-size: 12px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #57606a; }
+    .api { fill: #ffffff; stroke: #1a5fd0; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .port { fill: #fff8e5; stroke: #bf8700; stroke-width: 1.8; }
+    .ad { fill: #e3f5f2; stroke: #1a7f74; stroke-width: 1.5; }
+    .fut { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.3; stroke-dasharray: 5 4; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .g { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .api { fill: #0d1117; stroke: #4493f8; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .port { fill: #2b2111; stroke: #d29922; }
+    .ad { fill: #0c2b27; stroke: #3fb9a8; }
+    .fut { fill: #151b23; stroke: #656c76; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="358" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">Where key material comes from: the KeyBackend port</text>
+  <text x="930" y="36" class="c" text-anchor="end">kms/backend.go</text>
+
+  <!-- APIs -->
+  <text x="30" y="70" class="g">PROTOCOL APIs</text>
+  <rect x="30" y="80" width="190" height="38" rx="6" class="api"/>
+  <text x="125" y="104" text-anchor="middle" font-weight="700">ETSI GS QKD 014</text>
+  <rect x="30" y="126" width="190" height="38" rx="6" class="api"/>
+  <text x="125" y="150" text-anchor="middle" font-weight="700">SKIP</text>
+  <rect x="30" y="172" width="190" height="38" rx="6" class="api"/>
+  <text x="125" y="196" text-anchor="middle" font-weight="700">ETSI GS QKD 020</text>
+  <rect x="30" y="218" width="190" height="38" rx="6" class="api"/>
+  <text x="125" y="242" text-anchor="middle" font-weight="700">/link/v1 (keys leaving)</text>
+  <path d="M220 99H238V237H220M220 145H238M220 191H238M238 168H262" class="ln" marker-end="url(#ah)"/>
+
+  <!-- KME -->
+  <rect x="264" y="80" width="250" height="176" rx="10" class="kms"/>
+  <text x="389" y="104" class="b" text-anchor="middle">KME (kms.KME)</text>
+  <text x="389" y="128" class="m" text-anchor="middle">key IDs + endpoint tag (KEY_SEED)</text>
+  <text x="389" y="146" class="m" text-anchor="middle">each key delivered once</text>
+  <text x="389" y="164" class="m" text-anchor="middle">handover to other networks</text>
+  <text x="389" y="182" class="m" text-anchor="middle">and ETSI 020, void</text>
+  <text x="389" y="214" class="c" text-anchor="middle">asks only for bytes:</text>
+  <text x="389" y="232" class="c" text-anchor="middle">k.Keys.LinkKey / k.Keys.Random</text>
+  <path d="M514 168H546" class="ln" marker-end="url(#ah)"/>
+
+  <!-- port -->
+  <rect x="548" y="80" width="170" height="176" rx="10" class="port"/>
+  <text x="633" y="104" class="b" text-anchor="middle">KeyBackend</text>
+  <text x="633" y="122" class="m" text-anchor="middle">the port (interface)</text>
+  <text x="633" y="152" class="c" text-anchor="middle">LinkKey(a, b, id, n)</text>
+  <text x="633" y="168" class="m" text-anchor="middle">same bytes at both</text>
+  <text x="633" y="183" class="m" text-anchor="middle">ends of link a-b</text>
+  <text x="633" y="212" class="c" text-anchor="middle">Random(n)</text>
+  <text x="633" y="228" class="m" text-anchor="middle">keys leaving their link,</text>
+  <text x="633" y="243" class="m" text-anchor="middle">SKIP /entropy</text>
+  <path d="M718 112H748" class="ln" marker-end="url(#ah)"/>
+  <path d="M718 186H748" class="ln" marker-end="url(#ah)"/>
+  <path d="M718 254H748" class="ln" marker-end="url(#ah)"/>
+
+  <!-- adapters -->
+  <text x="750" y="70" class="g">ADAPTERS</text>
+  <rect x="750" y="80" width="180" height="64" rx="8" class="ad"/>
+  <text x="840" y="102" class="b" text-anchor="middle">Simulated (default)</text>
+  <text x="840" y="120" class="m" text-anchor="middle">HKDF-SHA256 over the</text>
+  <text x="840" y="136" class="m" text-anchor="middle">link seed · crypto/rand</text>
+  <rect x="750" y="158" width="180" height="56" rx="8" class="fut"/>
+  <text x="840" y="182" class="b" text-anchor="middle">QKD devices</text>
+  <text x="840" y="200" class="m" text-anchor="middle">key buffers per link</text>
+  <rect x="750" y="226" width="180" height="56" rx="8" class="fut"/>
+  <text x="840" y="250" class="b" text-anchor="middle">hardware RNG</text>
+  <text x="840" y="268" class="m" text-anchor="middle">for Random</text>
+
+  <text x="30" y="306" class="m">NewKME sets KME.Keys = Simulated{Seed}: the keys of every earlier release, byte for byte (a golden test pins them).</text>
+  <text x="30" y="326" class="m">Another source replaces it with one assignment, KME.Keys = &lt;adapter&gt;; protocols, key IDs and delivery stay as they are.</text>
+  <text x="30" y="346" class="c">dashed: possible adapters, not implemented</text>
+</svg>

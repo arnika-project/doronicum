@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="Certificate lifecycle with qkdpki: issue, in use, change (update, rename, renew) archives the old certificate and lists it as superseded, revoke archives and lists it with a reason, rotate-ca re-signs everything; list, show and check observe at any time">
+  <title>Certificate lifecycle with qkdpki</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #57606a; }
+    .o { fill: #bc4c00; font-weight: 700; font-size: 12px; }
+    .is { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .ok { fill: #e3f5f2; stroke: #1a7f74; stroke-width: 1.8; }
+    .ch { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .rv { fill: #fff4ec; stroke: #bc4c00; stroke-width: 1.5; }
+    .ar { fill: #fff8e5; stroke: #bf8700; stroke-width: 1.5; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .o { fill: #f0883e; }
+    .is { fill: #151b23; stroke: #656c76; }
+    .ok { fill: #0c2b27; stroke: #3fb9a8; }
+    .ch { fill: #0d2340; stroke: #4493f8; }
+    .rv { fill: #33200f; stroke: #f0883e; }
+    .ar { fill: #2b2111; stroke: #d29922; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="428" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">A certificate's life with qkdpki</text>
+  <text x="930" y="36" class="c" text-anchor="end">nothing is deleted: replaced versions go to archive/ and ca.crl</text>
+
+  <!-- issue -->
+  <rect x="30" y="70" width="210" height="150" rx="10" class="is"/>
+  <text x="135" y="94" class="b" text-anchor="middle">issue</text>
+  <text x="135" y="118" class="c" text-anchor="middle">setup · init</text>
+  <text x="135" y="136" class="c" text-anchor="middle">server &lt;kme&gt; --ip</text>
+  <text x="135" y="154" class="c" text-anchor="middle">client &lt;sae&gt;</text>
+  <text x="135" y="172" class="c" text-anchor="middle">sign &lt;csr&gt; · psk &lt;id&gt;</text>
+  <text x="135" y="200" class="m" text-anchor="middle">valid + same names: kept</text>
+  <path d="M240 145H298" class="ln" marker-end="url(#ah)"/>
+
+  <!-- in use -->
+  <rect x="300" y="70" width="250" height="150" rx="10" class="ok"/>
+  <text x="425" y="94" class="b" text-anchor="middle">in use</text>
+  <text x="425" y="118" class="m" text-anchor="middle">on the KME (server-…)</text>
+  <text x="425" y="136" class="m" text-anchor="middle">on the encryptor (export)</text>
+  <text x="425" y="164" class="c" text-anchor="middle">list · show · check</text>
+  <text x="425" y="182" class="c" text-anchor="middle">check &lt;ip&gt;:&lt;port&gt; --ca --client</text>
+  <text x="425" y="204" class="m" text-anchor="middle">expiring: 30 days ahead</text>
+
+  <!-- change -->
+  <rect x="630" y="70" width="300" height="150" rx="10" class="ch"/>
+  <text x="780" y="94" class="b" text-anchor="middle">change · same key</text>
+  <text x="780" y="118" class="c" text-anchor="middle">update --ip / --rm-ip: re-IP</text>
+  <text x="780" y="136" class="c" text-anchor="middle">update --dns / --cn: names, SNI</text>
+  <text x="780" y="154" class="c" text-anchor="middle">rename &lt;old&gt; &lt;new&gt;: new ID</text>
+  <text x="780" y="172" class="c" text-anchor="middle">renew [--expiring]: validity</text>
+  <text x="780" y="198" class="m" text-anchor="middle">--new-key: also a new key</text>
+  <path d="M550 120H628" class="ln" marker-end="url(#ah)"/>
+  <path d="M628 170H552" class="ln" marker-end="url(#ah)"/>
+  <text x="589" y="112" class="m" text-anchor="middle">change</text>
+  <text x="589" y="190" class="m" text-anchor="middle">new cert</text>
+
+  <!-- revoke -->
+  <rect x="300" y="268" width="250" height="96" rx="10" class="rv"/>
+  <text x="425" y="292" class="b" text-anchor="middle">revoke</text>
+  <text x="425" y="314" class="c" text-anchor="middle">revoke &lt;name|file&gt; --reason</text>
+  <text x="425" y="334" class="m" text-anchor="middle">files moved to archive/,</text>
+  <text x="425" y="350" class="m" text-anchor="middle">serial into ca.crl</text>
+  <path d="M425 220V266" class="ln" marker-end="url(#ah)"/>
+
+  <!-- archive -->
+  <rect x="630" y="268" width="300" height="96" rx="10" class="ar"/>
+  <text x="780" y="292" class="b" text-anchor="middle">archive/ + ca.crl</text>
+  <text x="780" y="314" class="c" text-anchor="middle">archive/&lt;name&gt;-&lt;serial&gt;/</text>
+  <text x="780" y="334" class="m" text-anchor="middle">replaced: superseded · revoked: reason</text>
+  <text x="780" y="350" class="c" text-anchor="middle">crl (sign again) · show ca.crl</text>
+  <path d="M780 220V266" class="ln" marker-end="url(#ah)"/>
+  <path d="M550 316H628" class="ln" marker-end="url(#ah)"/>
+
+  <!-- rotate -->
+  <rect x="30" y="268" width="210" height="96" rx="10" class="ch"/>
+  <text x="135" y="292" class="b" text-anchor="middle">rotate-ca</text>
+  <text x="135" y="314" class="m" text-anchor="middle">new CA, every certificate</text>
+  <text x="135" y="330" class="m" text-anchor="middle">re-signed, keys and names kept</text>
+  <text x="135" y="350" class="m" text-anchor="middle">old CA → archive/ca-&lt;serial&gt;/</text>
+  <path d="M240 290Q270 250 300 210" class="ln" marker-end="url(#ah)"/>
+
+  <text x="30" y="394" class="o">Devices:</text>
+  <text x="90" y="394" class="m">every new KME certificate must be imported again where it is pinned (N4); a rotated CA means a new ca.crt everywhere.</text>
+  <text x="90" y="414" class="m">Encryptors never fetch ca.crl (no CRL or OCSP address): after revoke, remove the certificate on the device.</text>
+</svg>

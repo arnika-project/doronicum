@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" width="1100" height="760" role="img" aria-label="Sequence diagram: how a key for sae-a and sae-d travels a to b over QKD, b to c over ETSI 020, c to d over QKD">
+  <title>Key a → d: ETSI 014 over ETSI 020</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .g { font-weight: 700; font-size: 12px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #57606a; }
+    .sae { fill: #f6f8fa; stroke: #8c959f; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; }
+    .life { stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 5; }
+    .req { stroke: #1f2328; stroke-width: 1.6; fill: none; }
+    .res { stroke: #57606a; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; }
+    .qkd { stroke: #8250df; stroke-width: 2; fill: none; }
+    .ext { stroke: #bc4c00; stroke-width: 2; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; stroke: #0d1117; }
+    .g { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .sae { fill: #151b23; stroke: #656c76; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .life { stroke: #3d444d; }
+    .req { stroke: #e6edf3; }
+    .res { stroke: #9198a1; }
+    .qkd { stroke: #a371f7; }
+    .ext { stroke: #f0883e; }
+    [fill="#1f2328"] { fill: #e6edf3; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#8250df"] { fill: #a371f7; }
+    [fill="#bc4c00"] { fill: #f0883e; }
+    [fill="#faf7ff"] { fill: #1d1430; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#c8b3f5"] { stroke: #6e40c9; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8250df"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker>
+  </defs>
+  <rect x="1" y="1" width="1098" height="758" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+
+  <text x="30" y="36" class="h">One key for sae-a and sae-d: ETSI 014 over ETSI 020</text>
+  <text x="1070" y="36" class="c" text-anchor="end">make seq-etsi014-etsi020 · TLS left out</text>
+
+  <!-- network bands -->
+  <rect x="190" y="52" width="340" height="22" rx="4" fill="#faf7ff" stroke="#c8b3f5"/>
+  <text x="360" y="68" class="g" text-anchor="middle">QKD network 1</text>
+  <rect x="570" y="52" width="340" height="22" rx="4" fill="#faf7ff" stroke="#c8b3f5"/>
+  <text x="740" y="68" class="g" text-anchor="middle">QKD network 2</text>
+
+  <!-- lifelines: sae-a 90, kms-a 270, kms-b 450, kms-c 650, kms-d 830, sae-d 1010 -->
+  <path d="M90 124V700M270 124V700M450 124V700M650 124V700M830 124V700M1010 124V700" class="life"/>
+  <rect x="25" y="82" width="130" height="42" rx="8" class="sae" stroke-width="1.5"/><text x="90" y="108" class="b" text-anchor="middle">sae-a</text>
+  <rect x="205" y="82" width="130" height="42" rx="8" class="kms" stroke-width="1.5"/><text x="270" y="108" class="b" text-anchor="middle">kms-a</text>
+  <rect x="385" y="82" width="130" height="42" rx="8" class="kms" stroke-width="1.5"/><text x="450" y="108" class="b" text-anchor="middle">kms-b</text>
+  <rect x="585" y="82" width="130" height="42" rx="8" class="kms" stroke-width="1.5"/><text x="650" y="108" class="b" text-anchor="middle">kms-c</text>
+  <rect x="765" y="82" width="130" height="42" rx="8" class="kms" stroke-width="1.5"/><text x="830" y="108" class="b" text-anchor="middle">kms-d</text>
+  <rect x="945" y="82" width="130" height="42" rx="8" class="sae" stroke-width="1.5"/><text x="1010" y="108" class="b" text-anchor="middle">sae-d</text>
+
+  <!-- 1 -->
+  <text x="180" y="152" text-anchor="middle">① GET …/sae-d/enc_keys</text>
+  <path d="M92 160H268" class="req" marker-end="url(#ak)"/>
+  <text x="180" y="176" class="c" text-anchor="middle">SKIP: GET /key?remoteSystemID=dave</text>
+  <!-- 2 -->
+  <text x="360" y="208" text-anchor="middle">② POST /link/v1/keys</text>
+  <path d="M272 216H448" class="qkd" marker-end="url(#ap)"/>
+  <text x="360" y="232" class="c" text-anchor="middle">random key, one-time pad</text>
+  <text x="360" y="246" class="c" text-anchor="middle">kms-a.log [LINK] a pushes to b</text>
+  <!-- 3 -->
+  <text x="550" y="278" text-anchor="middle">③ POST /kmapi/v1/ext_keys</text>
+  <path d="M452 286H648" class="ext" marker-end="url(#ao)"/>
+  <text x="550" y="302" class="c" text-anchor="middle">async, ack_callback_url = kme-b</text>
+  <text x="550" y="316" class="c" text-anchor="middle">kms-c.log [ETSI020] ext_keys … from kme-b</text>
+  <!-- 4 -->
+  <text x="550" y="346" class="m" text-anchor="middle">④ 202 Accepted</text>
+  <path d="M648 354H452" class="res" marker-end="url(#ag)"/>
+  <!-- 5 -->
+  <text x="740" y="388" text-anchor="middle">⑤ POST /link/v1/keys</text>
+  <path d="M652 396H828" class="qkd" marker-end="url(#ap)"/>
+  <text x="740" y="412" class="c" text-anchor="middle">kms-c.log [LINK] c pushes to d</text>
+  <text x="740" y="442" class="m" text-anchor="middle">200, stored for sae-d</text>
+  <path d="M828 450H652" class="res" marker-end="url(#ag)"/>
+  <!-- 6 -->
+  <text x="550" y="482" text-anchor="middle">⑥ POST /kmapi/v1/ext_keys/ack</text>
+  <path d="M648 490H452" class="ext" marker-end="url(#ao)"/>
+  <text x="550" y="506" class="c" text-anchor="middle">ack_status: relayed</text>
+  <!-- 7 -->
+  <text x="360" y="536" class="m" text-anchor="middle">⑦ 200, push done</text>
+  <path d="M448 544H272" class="res" marker-end="url(#ag)"/>
+  <!-- 8 -->
+  <text x="180" y="574" class="m" text-anchor="middle">⑧ 200 {key_ID, key}</text>
+  <path d="M268 582H92" class="res" marker-end="url(#ag)"/>
+  <text x="180" y="598" class="c" text-anchor="middle">released only after the ack</text>
+  <!-- 9 -->
+  <text x="920" y="630" text-anchor="middle">⑨ GET …/sae-a/dec_keys</text>
+  <path d="M1008 638H832" class="req" marker-end="url(#ak)"/>
+  <text x="920" y="654" class="c" text-anchor="middle">?key_ID=… · SKIP: GET /key/{keyId}</text>
+  <!-- 10 -->
+  <text x="920" y="680" class="m" text-anchor="middle">⑩ 200, the same key</text>
+  <path d="M832 688H1008" class="res" marker-end="url(#ag)"/>
+  <text x="920" y="704" class="c" text-anchor="middle">then deleted: single use</text>
+
+  <!-- legend -->
+  <g transform="translate(30 730)">
+    <path d="M0 0H34" class="req"/><text x="42" y="4" class="m">ETSI 014 / SKIP request</text>
+    <path d="M210 0H244" class="res"/><text x="252" y="4" class="m">response</text>
+    <path d="M340 0H374" class="qkd"/><text x="382" y="4" class="m">QKD link (internal)</text>
+    <path d="M520 0H554" class="ext"/><text x="562" y="4" class="m">ETSI GS QKD 020</text>
+    <text x="1040" y="4" class="c" text-anchor="end">make trace KEY=&lt;key_ID&gt; shows these steps from the logs</text>
+  </g>
+</svg>

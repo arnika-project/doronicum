@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="A native pair: host A runs doronicum as kme-a, host B as kme-b; each serves its encryptor over mutual TLS on TLS_LISTEN; the two KMEs share network.json and KEY_SEED and talk over the private plain HTTP LISTEN port; qkdpki provides the certificates">
+  <title>A native pair over mutual TLS</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .g { font-weight: 700; font-size: 12px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #57606a; }
+    .q { fill: #8250df; font-weight: 700; font-size: 12px; }
+    .host { fill: #ffffff; stroke: #8c959f; stroke-width: 1.3; stroke-dasharray: 5 4; }
+    .sae { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; stroke-width: 1.5; }
+    .tls { fill: #e3f5f2; stroke: #1a7f74; stroke-width: 1.3; }
+    .pk { fill: #fff8e5; stroke: #bf8700; stroke-width: 1.5; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .g { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .q { fill: #a371f7; }
+    .host { fill: #0d1117; stroke: #656c76; }
+    .sae { fill: #151b23; stroke: #656c76; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .tls { fill: #0c2b27; stroke: #3fb9a8; }
+    .pk { fill: #2b2111; stroke: #d29922; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#8250df"] { stroke: #a371f7; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="438" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="30" y="36" class="h">A native pair: one doronicum per host</text>
+  <text x="930" y="36" class="c" text-anchor="end">docs/DORONICUM.md §4</text>
+
+  <!-- encryptors -->
+  <rect x="60" y="56" width="300" height="56" rx="8" class="sae"/>
+  <text x="210" y="80" class="b" text-anchor="middle">encryptor A · SAE sae-a</text>
+  <text x="210" y="99" class="c" text-anchor="middle">ca.crt · client-sae-a.p12</text>
+  <rect x="600" y="56" width="300" height="56" rx="8" class="sae"/>
+  <text x="750" y="80" class="b" text-anchor="middle">encryptor B · SAE sae-b</text>
+  <text x="750" y="99" class="c" text-anchor="middle">ca.crt · client-sae-b.p12</text>
+  <path d="M210 112V146" class="ln" marker-end="url(#ah)"/>
+  <path d="M750 112V146" class="ln" marker-end="url(#ah)"/>
+  <text x="220" y="134" class="m">https :8444, mutual TLS</text>
+  <text x="760" y="134" class="m">https :8445, mutual TLS</text>
+
+  <!-- hosts -->
+  <rect x="40" y="148" width="340" height="190" rx="10" class="host"/>
+  <text x="56" y="168" class="g">HOST A · 192.0.2.10</text>
+  <rect x="60" y="176" width="300" height="148" rx="8" class="kms"/>
+  <rect x="74" y="186" width="272" height="30" rx="5" class="tls"/>
+  <text x="210" y="206" text-anchor="middle" font-weight="700">TLS_LISTEN :8444</text>
+  <text x="210" y="236" class="b" text-anchor="middle">doronicum · kme-a</text>
+  <text x="210" y="256" class="c" text-anchor="middle">NETWORK=network.json NODE=a</text>
+  <text x="210" y="272" class="c" text-anchor="middle">TLS_CERT=server-kme-a.crt …</text>
+  <text x="210" y="290" class="c" text-anchor="middle">KEY_SEED=&lt;same seed&gt;</text>
+  <text x="210" y="312" class="c" text-anchor="middle">LISTEN :8081 (private)</text>
+
+  <rect x="580" y="148" width="340" height="190" rx="10" class="host"/>
+  <text x="596" y="168" class="g">HOST B · 192.0.2.11</text>
+  <rect x="600" y="176" width="300" height="148" rx="8" class="kms"/>
+  <rect x="614" y="186" width="272" height="30" rx="5" class="tls"/>
+  <text x="750" y="206" text-anchor="middle" font-weight="700">TLS_LISTEN :8445</text>
+  <text x="750" y="236" class="b" text-anchor="middle">doronicum · kme-b</text>
+  <text x="750" y="256" class="c" text-anchor="middle">NETWORK=network.json NODE=b</text>
+  <text x="750" y="272" class="c" text-anchor="middle">TLS_CERT=server-kme-b.crt …</text>
+  <text x="750" y="290" class="c" text-anchor="middle">KEY_SEED=&lt;same seed&gt;</text>
+  <text x="750" y="312" class="c" text-anchor="middle">LISTEN :8082 (private)</text>
+
+  <!-- QKD link -->
+  <path d="M360 300H600M360 308H600" stroke="#8250df" stroke-width="2.2"/>
+  <text x="480" y="290" class="q" text-anchor="middle">simulated QKD link</text>
+  <text x="480" y="326" class="m" text-anchor="middle">shared KEY_SEED,</text>
+  <text x="480" y="341" class="m" text-anchor="middle">nothing sent</text>
+
+  <!-- PKI -->
+  <rect x="40" y="358" width="880" height="60" rx="8" class="pk"/>
+  <text x="56" y="381" font-weight="700">qkdpki setup --dir pki kme-a=192.0.2.10 kme-b=192.0.2.11 client:sae-a client:sae-b</text>
+  <text x="56" y="402" class="m">one CA (ca.crt) for both KMEs and both encryptors · server-kme-*.crt names the address each encryptor dials · CN of client-sae-* = SAE ID</text>
+</svg>

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="ETSI 020 setup: two QKD pairs a-b and c-d joined by ETSI GS QKD 020 between b and c">
+  <title>ETSI 020 setup: two pairs a ═ b ─ c ═ d</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 700; font-size: 14px; }
+    .g { font-weight: 700; font-size: 13px; fill: #57606a; }
+    .m { fill: #57606a; font-size: 12px; }
+    .c { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #57606a; }
+    .q { fill: #8250df; font-weight: 700; }
+    .o { fill: #bc4c00; font-weight: 700; }
+    .sae { fill: #f6f8fa; stroke: #8c959f; }
+    .cad { fill: #e3f5f2; stroke: #1a7f74; }
+    .kms { fill: #e8f0fe; stroke: #1a5fd0; }
+    .log { fill: #fff8e5; stroke: #bf8700; }
+    .ln { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    /* dark mode */
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .g { fill: #9198a1; }
+    .m { fill: #9198a1; }
+    .c { fill: #9198a1; }
+    .q { fill: #a371f7; }
+    .o { fill: #f0883e; }
+    .sae { fill: #151b23; stroke: #656c76; }
+    .cad { fill: #0c2b27; stroke: #3fb9a8; }
+    .kms { fill: #0d2340; stroke: #4493f8; }
+    .log { fill: #2b2111; stroke: #d29922; }
+    .ln { stroke: #9198a1; }
+    [fill="#57606a"] { fill: #9198a1; }
+    [fill="#bc4c00"] { fill: #f0883e; }
+    [fill="#faf7ff"] { fill: #1d1430; }
+    [fill="#ffffff"] { fill: #0d1117; }
+    [stroke="#8250df"] { stroke: #a371f7; }
+    [stroke="#bc4c00"] { stroke: #f0883e; }
+    [stroke="#bf8700"] { stroke: #d29922; }
+    [stroke="#c8b3f5"] { stroke: #6e40c9; }
+    [stroke="#d0d7de"] { stroke: #3d444d; }
+  }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker>
+  </defs>
+  <rect x="1" y="1" width="1198" height="658" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+
+  <text x="30" y="36" class="h">ETSI 020 setup: two pairs a ═ b ─ c ═ d</text>
+  <text x="1170" y="36" class="c" text-anchor="end">make up-etsi020 · built-in TLS (FRONT=caddy: a Caddy proxy per KME instead)</text>
+
+  <!-- QKD networks -->
+  <rect x="16" y="54" width="532" height="420" rx="12" fill="#faf7ff" stroke="#c8b3f5"/>
+  <text x="32" y="76" class="g">QKD network 1 · KEY_SEED_AB</text>
+  <rect x="652" y="54" width="532" height="420" rx="12" fill="#faf7ff" stroke="#c8b3f5"/>
+  <text x="668" y="76" class="g">QKD network 2 · KEY_SEED_CD</text>
+
+  <!-- interworking node -->
+  <rect x="318" y="296" width="564" height="166" rx="10" fill="none" stroke="#bc4c00" stroke-width="1.4" stroke-dasharray="7 4"/>
+  <rect x="322" y="404" width="556" height="56" rx="6" fill="#ffffff"/>
+  <text x="600" y="420" class="o" text-anchor="middle">interworking node: kme-b + kme-c</text>
+  <text x="600" y="438" class="c" text-anchor="middle">kms-b → https://kme-c:9446 · acks kms-c → https://kme-b:9445 (INTEROP_LISTEN, built-in TLS 1.3)</text>
+  <text x="600" y="454" class="c" text-anchor="middle">no shared secret between the networks: keys cross only here</text>
+
+  <!-- column template: a 30..232 (131), b 332..534 (433), c 666..868 (767), d 968..1170 (1069) -->
+  <g>
+    <rect x="30" y="90" width="202" height="70" rx="8" class="sae" stroke-width="1.5"/>
+    <text x="131" y="114" class="b" text-anchor="middle">sae-a · alice</text>
+    <text x="131" y="134" class="m" text-anchor="middle">SAE / encryptor</text>
+    <text x="131" y="151" class="c" text-anchor="middle">client-sae-a.crt</text>
+    <path d="M131 160V196" class="ln" marker-end="url(#ah)"/>
+    <text x="141" y="188" class="m">:8444 mTLS</text>
+    <rect x="30" y="198" width="202" height="190" rx="8" class="kms" stroke-width="1.5"/>
+    <rect x="40" y="208" width="182" height="54" rx="6" class="cad" stroke-width="1.3"/>
+    <text x="131" y="231" class="b" text-anchor="middle">built-in TLS</text>
+    <text x="131" y="250" class="c" text-anchor="middle">SAE :8444</text>
+        <text x="131" y="336" class="b" text-anchor="middle">kms-a</text>
+    <text x="131" y="356" class="m" text-anchor="middle">KME kme-a</text>
+    <text x="131" y="376" class="c" text-anchor="middle">127.0.0.1:8081</text>
+  </g>
+  <g>
+    <rect x="332" y="90" width="202" height="70" rx="8" class="sae" stroke-width="1.5"/>
+    <text x="433" y="114" class="b" text-anchor="middle">sae-b · bob</text>
+    <text x="433" y="134" class="m" text-anchor="middle">SAE / encryptor</text>
+    <text x="433" y="151" class="c" text-anchor="middle">client-sae-b.crt</text>
+    <path d="M433 160V196" class="ln" marker-end="url(#ah)"/>
+    <text x="443" y="188" class="m">:8445 mTLS</text>
+    <rect x="332" y="198" width="202" height="190" rx="8" class="kms" stroke-width="1.5"/>
+    <rect x="342" y="208" width="182" height="54" rx="6" class="cad" stroke-width="1.3"/>
+    <text x="433" y="231" class="b" text-anchor="middle">built-in TLS</text>
+    <text x="433" y="250" class="c" text-anchor="middle">SAE :8445 · ETSI 020 :9445</text>
+        <text x="433" y="336" class="b" text-anchor="middle">kms-b</text>
+    <text x="433" y="356" class="m" text-anchor="middle">KME kme-b</text>
+    <text x="433" y="376" class="c" text-anchor="middle">127.0.0.1:8082</text>
+  </g>
+  <g>
+    <rect x="666" y="90" width="202" height="70" rx="8" class="sae" stroke-width="1.5"/>
+    <text x="767" y="114" class="b" text-anchor="middle">sae-c · clara</text>
+    <text x="767" y="134" class="m" text-anchor="middle">SAE / encryptor</text>
+    <text x="767" y="151" class="c" text-anchor="middle">client-sae-c.crt</text>
+    <path d="M767 160V196" class="ln" marker-end="url(#ah)"/>
+    <text x="777" y="188" class="m">:8446 mTLS</text>
+    <rect x="666" y="198" width="202" height="190" rx="8" class="kms" stroke-width="1.5"/>
+    <rect x="676" y="208" width="182" height="54" rx="6" class="cad" stroke-width="1.3"/>
+    <text x="767" y="231" class="b" text-anchor="middle">built-in TLS</text>
+    <text x="767" y="250" class="c" text-anchor="middle">SAE :8446 · ETSI 020 :9446</text>
+        <text x="767" y="336" class="b" text-anchor="middle">kms-c</text>
+    <text x="767" y="356" class="m" text-anchor="middle">KME kme-c</text>
+    <text x="767" y="376" class="c" text-anchor="middle">127.0.0.1:8083</text>
+  </g>
+  <g>
+    <rect x="968" y="90" width="202" height="70" rx="8" class="sae" stroke-width="1.5"/>
+    <text x="1069" y="114" class="b" text-anchor="middle">sae-d · dave</text>
+    <text x="1069" y="134" class="m" text-anchor="middle">SAE / encryptor</text>
+    <text x="1069" y="151" class="c" text-anchor="middle">client-sae-d.crt</text>
+    <path d="M1069 160V196" class="ln" marker-end="url(#ah)"/>
+    <text x="1079" y="188" class="m">:8447 mTLS</text>
+    <rect x="968" y="198" width="202" height="190" rx="8" class="kms" stroke-width="1.5"/>
+    <rect x="978" y="208" width="182" height="54" rx="6" class="cad" stroke-width="1.3"/>
+    <text x="1069" y="231" class="b" text-anchor="middle">built-in TLS</text>
+    <text x="1069" y="250" class="c" text-anchor="middle">SAE :8447</text>
+        <text x="1069" y="336" class="b" text-anchor="middle">kms-d</text>
+    <text x="1069" y="356" class="m" text-anchor="middle">KME kme-d</text>
+    <text x="1069" y="376" class="c" text-anchor="middle">127.0.0.1:8084</text>
+  </g>
+
+  <!-- QKD links -->
+  <path d="M232 346H332M232 354H332" stroke="#8250df" stroke-width="2.2"/>
+  <text x="282" y="334" class="q" text-anchor="middle">QKD</text>
+  <text x="282" y="374" class="c" text-anchor="middle">/link/v1</text>
+  <path d="M868 346H968M868 354H968" stroke="#8250df" stroke-width="2.2"/>
+  <text x="918" y="334" class="q" text-anchor="middle">QKD</text>
+  <text x="918" y="374" class="c" text-anchor="middle">/link/v1</text>
+
+  <!-- ETSI 020 -->
+  <path d="M538 350H662" stroke="#bc4c00" stroke-width="2.2" marker-start="url(#ao)" marker-end="url(#ao)"/>
+  <text x="600" y="338" class="o" text-anchor="middle">ETSI GS QKD 020</text>
+  <text x="600" y="370" class="c" text-anchor="middle">TLS 1.3, mutual</text>
+  <text x="600" y="386" class="c" text-anchor="middle">KME certificates</text>
+
+  <!-- logs -->
+  <rect x="16" y="492" width="1168" height="112" rx="10" class="log" stroke-width="1.3" stroke-dasharray="6 4"/>
+  <text x="34" y="518" class="b">Logs of every run: build/logs/&lt;run&gt;/&lt;sequence&gt;/</text>
+  <g class="c">
+    <rect x="1022" y="500" width="148" height="28" rx="5" fill="#ffffff" stroke="#bf8700"/><text x="1096" y="519" text-anchor="middle">tests.log</text>
+    <rect x="134" y="540" width="94" height="28" rx="5" fill="#ffffff" stroke="#bf8700"/><text x="181" y="559" text-anchor="middle">kms-a.log</text>
+    <rect x="436" y="540" width="94" height="28" rx="5" fill="#ffffff" stroke="#bf8700"/><text x="483" y="559" text-anchor="middle">kms-b.log</text>
+    <rect x="770" y="540" width="94" height="28" rx="5" fill="#ffffff" stroke="#bf8700"/><text x="817" y="559" text-anchor="middle">kms-c.log</text>
+    <rect x="1072" y="540" width="94" height="28" rx="5" fill="#ffffff" stroke="#bf8700"/><text x="1119" y="559" text-anchor="middle">kms-d.log</text>
+  </g>
+  <text x="600" y="592" class="m" text-anchor="middle">kms-*.log: [LINK] pushes over QKD links, [ETSI020] ext_keys / ack / void, [DEBUG] full bodies and TLS parameters · FRONT=caddy adds caddy-*.log</text>
+
+  <text x="600" y="636" class="m" text-anchor="middle">Any SAE can get a key with any other: inside a network over its QKD link, across networks via kme-b ⇄ kme-c.</text>
+</svg>

@@ -20,7 +20,7 @@ From a release: `qkdpki-<version>-<os>-<arch>.tar.gz` (Linux, macOS, FreeBSD; am
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing          # macOS: shasum -a 256 -c SHA256SUMS --ignore-missing
-tar -xzf qkdpki-v0.0.5-linux-amd64.tar.gz
+tar -xzf qkdpki-v0.0.6-linux-amd64.tar.gz
 sudo install qkdpki-linux-amd64 /usr/local/bin/qkdpki
 ```
 
@@ -43,7 +43,7 @@ Options may come before or after the arguments. The PKI directory, password and 
 | `--dir` | `PKI_DIR` | `pki/certs` | the PKI directory |
 | `--pass` | `P12_PASS` | `changeme` | password of `.p12` and `.enc.key`, at least 8 characters |
 | `--days` | `DAYS` | `3650` | validity of new certificates; never beyond the CA (they end one day before it) |
-| `--key` | | `rsa2048` (CA: `rsa4096`) | type of new keys: `rsa2048`, `rsa3072`, `rsa4096`, `ec256`, `ec384`, `ec521` |
+| `--key` | | `rsa2048` (CA: `rsa4096`; `init` and `rotate-ca` take any other type for the CA) | type of new keys: `rsa2048`, `rsa3072`, `rsa4096`, `ec256`, `ec384`, `ec521`; post-quantum `mldsa44`, `mldsa65`, `mldsa87` (ML-DSA, TLS 1.3 only, [§3.26](#326-a-post-quantum-pki-ml-dsa)) |
 | `--p12` | | `legacy` | `.p12` format: `legacy` (3DES/SHA-1, imported by every device) or `modern` (AES-256/PBKDF2) |
 | `--debug` | `DEBUG=true` | off | every step on stderr: files read and written, keys made, certificates signed, CRL entries, the TLS handshake and peer chain, HTTP headers. Never key material |
 
@@ -57,7 +57,7 @@ The layout:
 
 | File | Content |
 | --- | --- |
-| `ca.crt`, `ca.key` | the CA: RSA 4096, `CA:TRUE`, `keyCertSign`, `cRLSign`, subject key identifier |
+| `ca.crt`, `ca.key` | the CA: RSA 4096 unless `init --key` chose another type, `CA:TRUE`, `keyCertSign`, `cRLSign`, subject key identifier |
 | `ca.crl` | the revocation list, signed by the CA and valid for one year |
 | `server-<KME ID>.crt` | KME certificate: the leaf, then the CA |
 | `client-<SAE ID>.crt` | SAE certificate (ETSI GS QKD 014: the CN is the SAE ID) |
@@ -150,17 +150,17 @@ Running it again keeps every valid certificate.
 For encryptors on the network, give the KMEs the address they dial, and add the encryptors' SAEs:
 
 ```bash
-qkdpki setup kme-a=192.168.3.151 kme-b=192.168.3.151 client:sae-a client:sae-b
+qkdpki setup kme-a=192.0.2.10 kme-b=192.0.2.10 client:sae-a client:sae-b
 qkdpki check
 ```
 
 ```
-server-kme-a issued: CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1,192.168.3.151, RSA 2048, until 2036-11-02
+server-kme-a issued: CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1,192.0.2.10, RSA 2048, until 2036-11-02
 ...
 PKI in pki/certs (.p12 and .enc.key password: changeme); qkdpki list, qkdpki check
 OK   ca: CN=doronicum KMS CA, RSA 4096, until 2036-11-03
 OK   client-sae-a: CN=sae-a, RSA 2048, until 2036-11-02
-OK   server-kme-a: CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1,192.168.3.151, RSA 2048, until 2036-11-02
+OK   server-kme-a: CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1,192.0.2.10, RSA 2048, until 2036-11-02
 ```
 
 | `setup` argument | Same as |
@@ -175,7 +175,7 @@ Without `setup`, step by step:
 
 ```bash
 qkdpki init                                    # the CA
-qkdpki server kme-a --ip 192.168.3.151         # one certificate per KME
+qkdpki server kme-a --ip 192.0.2.10         # one certificate per KME
 qkdpki client sae-a                            # one certificate per SAE
 ```
 
@@ -420,11 +420,11 @@ There is no overlap period: certificates from the old CA stop working against KM
 ### 3.18 Before connecting an encryptor: check the running KME
 
 ```bash
-qkdpki check 192.168.3.151:8444 --kme-id kme-a --client sae-a
+qkdpki check 192.0.2.10:8444 --kme-id kme-a --client sae-a
 ```
 
 ```
-OK   192.168.3.151:8444: TLS 1.3 TLS_AES_128_GCM_SHA256, CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1,192.168.3.151, RSA 2048, until 2036-11-02
+OK   192.0.2.10:8444: TLS 1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768, CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1,192.0.2.10, RSA 2048, until 2036-11-02
 ```
 
 This connects the way an encryptor does, from wherever you run it, and verifies:
@@ -440,14 +440,14 @@ With `--client`, it logs in with that SAE's certificate over mutual TLS.
 Use the address and port the encryptor will use. A KME behind NAT must name the NAT address. Failures:
 
 ```
-FAIL 192.168.3.151:8444: the certificate does not name 192.168.3.151: clients that check the address refuse it (qkdpki update --ip/--dns)
-FAIL 192.168.3.151:8444: CN kme-a is not the KME ID kme-b: clients that match the KME ID against the CN refuse it
+FAIL 192.0.2.10:8444: the certificate does not name 192.0.2.10: clients that check the address refuse it (qkdpki update --ip/--dns)
+FAIL 192.0.2.10:8444: CN kme-a is not the KME ID kme-b: clients that match the KME ID against the CN refuse it
 ```
 
 To see everything the KME presents:
 
 ```bash
-qkdpki show 192.168.3.151:8444
+qkdpki show 192.0.2.10:8444
 ```
 
 On the encryptor's host itself, with only its own files, and with `--get`, `--sni`, `--tls`: §3.25.
@@ -523,7 +523,7 @@ qkdpki check 10.0.0.11:8444 --ca ca.crt --client client-sae-a.crt --kme-id kme-a
 ```
 
 ```
-OK   10.0.0.11:8444: TLS 1.3 TLS_AES_128_GCM_SHA256, CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1,10.0.0.11, RSA 2048, until 2036-11-02
+OK   10.0.0.11:8444: TLS 1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768, CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1,10.0.0.11, RSA 2048, until 2036-11-02
 OK   10.0.0.11:8444: GET /api/v1/keys/sae-b/status: 200 OK {"source_KME_ID":"kme-a","target_KME_ID":"kme-b","master_SAE_ID":"sae-a",…}
 ```
 
@@ -577,11 +577,43 @@ TLS-PSK ports (SKIP over TLS-PSK), `qkdpki check <host>:8448 --psk-identity <id>
 
 | Message | Meaning | Fix |
 | --- | --- | --- |
-| `OK … TLS-PSK TLS 1.2 TLS_DHE_PSK_WITH_AES_256_GCM_SHA384, identity <id>` | the KME knows the identity and the key | — |
-| `remote error: tls: error decrypting message`, `invalid PSK binder` in the KME log | the key differs from the KME's | the key of the identity in the KME's `psk.txt`; restart the KME after changing it |
-| `remote error: tls: unknown PSK identity` | the KME has no such identity | `qkdpki psk <id>`, then restart the KME |
+| `OK … TLS-PSK TLS 1.2 TLS_DHE_PSK_WITH_AES_256_GCM_SHA384 FFDHE2048, identity <id>` | the KME knows the identity and the key | — |
+| `remote error: tls: error decrypting message` (TLS 1.3; `invalid PSK binder` in the KME log), `remote error: tls: bad record MAC` (TLS 1.2) | the key differs from the KME's | the key of the identity in the KME's `psk.txt`; restart the KME after changing it |
+| `remote error: tls: unrecognized name` (TLS 1.3), `remote error: tls: unknown PSK identity` (TLS 1.2) | the KME has no such identity | `qkdpki psk <id>`, then restart the KME |
 | `first record does not look like a TLS handshake` | a plain HTTP port | the KME's `PSK_LISTEN` port |
 | `… without the PSK: the server authenticated with a certificate` | a certificate port | the KME's `PSK_LISTEN` port |
+
+### 3.26 A post-quantum PKI (ML-DSA)
+
+ML-DSA (FIPS 204) is the post-quantum signature for certificates. `--key mldsa44`, `mldsa65` or `mldsa87` makes ML-DSA keys; every file works as with RSA: `.crt`, `.key`, `.enc.key`, `.p12` (both formats), and `sign` takes ML-DSA CSRs (OpenSSL 3.5 or later: `openssl req -new -newkey mldsa65 …`). Keep it in its own directory ([§3.23](#323-several-pkis)): a device that trusts an ML-DSA CA must verify ML-DSA signatures.
+
+```bash
+qkdpki init --dir pki/pq --key mldsa87      # CA: ML-DSA-87
+qkdpki setup --dir pki/pq --key mldsa65     # KMEs and SAEs: ML-DSA-65, signed by the CA
+```
+
+One terminal: a KME on the post-quantum PKI. A second terminal: check it.
+
+```bash
+NODE=a TLS_LISTEN=127.0.0.1:8444 TLS_CERT=pki/pq/server-kme-a.crt TLS_KEY=pki/pq/server-kme-a.key TLS_CA=pki/pq/ca.crt doronicum
+```
+
+```bash
+qkdpki check 127.0.0.1:8444 --dir pki/pq --kme-id kme-a --client sae-a
+```
+
+```
+OK   127.0.0.1:8444: TLS 1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768, CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1, ML-DSA-65, until …
+```
+
+With OpenSSL 3.5 or later, `Peer signature type: mldsa65` shows the ML-DSA handshake signature:
+
+```bash
+openssl s_client -connect 127.0.0.1:8444 -CAfile pki/pq/ca.crt -cert pki/pq/client-sae-a.crt \
+  -key pki/pq/client-sae-a.key -verify_hostname kme-a </dev/null 2>/dev/null | grep -E 'Peer signature type|Verify return'
+```
+
+Limits: ML-DSA exists only in TLS 1.3, so TLS 1.2 clients fail (`qkdpki check … --tls 1.2`: `remote error: tls: internal error`), and `check` warns about every ML-DSA certificate because few devices import one yet. `doronicum-fips` cannot load ML-DSA keys. Post-quantum key exchange (ML-KEM) needs no certificate change; doronicum offers it with any key type ([DORONICUM.md §13](DORONICUM.md#13-post-quantum-cryptography)).
 
 ## 4. Reference
 
@@ -628,6 +660,7 @@ A `<name>` is a KME ID, an SAE ID or a file name: `kme-a`, `server-kme-a` and `s
 | `expires <date>` | WARN | `renew` |
 | `<n>-bit RSA key, minimum 2048`, `EC key, minimum 256` | FAIL | `renew --new-key`, or a new CSR |
 | `Ed25519 key`, `RSA <n>: … at most 4096`, `… only 2048 and 4096-bit RSA` | WARN | `renew --new-key --key rsa2048` |
+| `ML-DSA-<n> key: post-quantum, TLS 1.3 only; few devices import it yet` | WARN | none for a PQC test; for other devices `renew --new-key --key rsa2048` |
 | `signature SHA1-RSA` (or MD5) | FAIL | `renew` |
 | `not issued by this CA` | FAIL | issue it here (`client`, `server`, `sign`) |
 | `revoked (<reason>)` | FAIL | issue a new one |
@@ -681,14 +714,14 @@ subjectKeyIdentifier   = hash
 authorityKeyIdentifier = keyid
 END
 
-# a KME: as client.ext, plus serverAuth and its names (here kme-a at 192.168.3.151)
+# a KME: as client.ext, plus serverAuth and its names (here kme-a at 192.0.2.10)
 cat > server-kme-a.ext <<'END'
 basicConstraints       = critical,CA:FALSE
 keyUsage               = critical,digitalSignature,keyEncipherment
 extendedKeyUsage       = serverAuth,clientAuth
 subjectKeyIdentifier   = hash
 authorityKeyIdentifier = keyid
-subjectAltName         = DNS:kme-a,DNS:localhost,IP:127.0.0.1,IP:192.168.3.151
+subjectAltName         = DNS:kme-a,DNS:localhost,IP:127.0.0.1,IP:192.0.2.10
 END
 ```
 
@@ -723,7 +756,7 @@ openssl pkcs8 -topk8 -v2 aes-256-cbc -v2prf hmacWithSHA256 -iter 100000 \
 rm server-kme-a.csr
 ```
 
-For an EC key (`--key ec256`, `ec384`, `ec521`), replace `-newkey rsa:2048` with `-newkey ec -pkeyopt ec_paramgen_curve:P-256` (or `P-384`, `P-521`).
+For an EC key (`--key ec256`, `ec384`, `ec521`), replace `-newkey rsa:2048` with `-newkey ec -pkeyopt ec_paramgen_curve:P-256` (or `P-384`, `P-521`); for ML-DSA (`--key mldsa65`, OpenSSL 3.5 or later) with `-newkey mldsa65` and drop `-sha256`.
 
 ### 5.4 `client`
 
@@ -852,7 +885,7 @@ openssl req -in router1.csr -noout -text -verify                           # CSR
 openssl crl -in ca.crl -noout -text                                        # CRL
 openssl pkcs12 -in client-sae-a.p12 -passin pass:changeme -info -nokeys    # .p12
 openssl pkey -in client-sae-a.key -noout -text_pub                         # key
-openssl s_client -connect 192.168.3.151:8444 -showcerts </dev/null         # what a server presents
+openssl s_client -connect 192.0.2.10:8444 -showcerts </dev/null         # what a server presents
 ```
 
 ### 5.14 `check`
@@ -860,18 +893,18 @@ openssl s_client -connect 192.168.3.151:8444 -showcerts </dev/null         # wha
 ```bash
 openssl verify -CAfile ca.crt -crl_check -CRLfile ca.crl client-sae-a.crt          # chain, revocation
 openssl x509 -in server-kme-a.crt -noout -checkend 2592000                         # 30 days left?
-openssl x509 -in server-kme-a.crt -noout -checkip 192.168.3.151 -checkhost kme-a   # names (N1, N2)
+openssl x509 -in server-kme-a.crt -noout -checkip 192.0.2.10 -checkhost kme-a   # names (N1, N2)
 openssl x509 -in ca.crt -noout -ext basicConstraints,keyUsage,subjectKeyIdentifier # the CA's extensions
 [ "$(openssl x509 -in client-sae-a.crt -noout -pubkey)" = "$(openssl pkey -in client-sae-a.key -pubout)" ] \
   && echo "key matches"
 ```
 
-A running KME, as the encryptor sees it (`qkdpki check 192.168.3.151:8444 --kme-id kme-a --client sae-a`):
+A running KME, as the encryptor sees it (`qkdpki check 192.0.2.10:8444 --kme-id kme-a --client sae-a`):
 
 ```bash
-openssl s_client -connect 192.168.3.151:8444 -CAfile ca.crt -cert client-sae-a.crt -key client-sae-a.key \
-  -verify_ip 192.168.3.151 -verify_return_error -showcerts </dev/null | grep -E '^ *[0-9] s:|Verify return code|Protocol'
-openssl s_client -connect 192.168.3.151:8444 -CAfile ca.crt </dev/null 2>/dev/null | openssl x509 -noout -subject
+openssl s_client -connect 192.0.2.10:8444 -CAfile ca.crt -cert client-sae-a.crt -key client-sae-a.key \
+  -verify_ip 192.0.2.10 -verify_return_error -showcerts </dev/null | grep -E '^ *[0-9] s:|Verify return code|Protocol'
+openssl s_client -connect 192.0.2.10:8444 -CAfile ca.crt </dev/null 2>/dev/null | openssl x509 -noout -subject
 ```
 
 The second command shows the CN, which must be the KME ID.

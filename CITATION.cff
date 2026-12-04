@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use doronicum in your work, product, research or proof of concept, please cite it and credit the Arnika Project."
+type: software
+title: "doronicum: QKD KMS simulator (ETSI GS QKD 014, ETSI GS QKD 020, SKIP)"
+abstract: "doronicum simulates a QKD key management system so that encryptors can be integrated and tested without QKD hardware. It serves keys over ETSI GS QKD 014 and SKIP (draft-singh-skip-00) and passes keys between QKD networks with ETSI GS QKD 020. qkdpki, its companion tool, makes the certificates encryptors import."
+authors:
+  - name: "Arnika Project"
+    website: "https://github.com/arnika-project"
+  - name: "XBC-Digital GmbH"
+    website: "https://xbc-digital.com/quantum-communication"
+version: "v0.0.6"
+date-released: "2026-12-04"
+license: Apache-2.0
+repository-code: "https://github.com/arnika-project/doronicum"
+keywords:
+  - QKD
+  - quantum key distribution
+  - key management system
+  - ETSI GS QKD 014
+  - ETSI GS QKD 020
+  - SKIP
+  - post-quantum cryptography
+  - encryptor testing

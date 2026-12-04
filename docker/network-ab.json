@@ -1,0 +1,7 @@
+{
+  "nodes": [
+    { "id": "a", "kme_id": "kme-a", "saes": ["sae-a"], "skip_ids": ["alice"], "url": "http://kms-a:8080" },
+    { "id": "b", "kme_id": "kme-b", "saes": ["sae-b"], "skip_ids": ["bob"],   "url": "http://kms-b:8080" }
+  ],
+  "links": [["a", "b"]]
+}

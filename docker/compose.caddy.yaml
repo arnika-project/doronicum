@@ -1,0 +1,31 @@
+# Caddy on top of docker/compose.yaml (make up FRONT=caddy): one reverse proxy per KME terminates
+# TLS on the SAE ports :8444/:8445 and forwards to the KME's plain HTTP port, under the names of
+# the server certificates (kme-a, kme-b). Caddyfile.mtls: certificates from qkdpki (make pki), client
+# certificates required; CADDYFILE=Caddyfile: Caddy's local CA, no client certificates (make up-tls).
+#
+#   sae-a ─014─▶ caddy-a :8444 ─▶ kms-a ══ QKD ══ kms-b ◀─ caddy-b :8445 ◀─014─ sae-b
+#
+#   docker compose -f docker/compose.yaml -f docker/compose.caddy.yaml up
+
+x-caddy: &caddy
+  image: caddy:2.10-alpine
+
+services:
+  caddy-a:
+    <<: *caddy
+    depends_on: [kms-a]
+    environment: { CADDY_LOG_LEVEL: "${CADDY_LOG_LEVEL:-INFO}", KME_ID: kme-a, KMS_PORT: "8444", KMS_UPSTREAM: "kms-a:8080" }
+    ports: ["8444:8444"]
+    networks: { default: { aliases: [kme-a] } }
+    volumes: ["../caddy/${CADDYFILE:-Caddyfile.mtls}:/etc/caddy/Caddyfile:ro", ../pki/certs:/pki:ro, caddy_data_a:/data]
+  caddy-b:
+    <<: *caddy
+    depends_on: [kms-b]
+    environment: { CADDY_LOG_LEVEL: "${CADDY_LOG_LEVEL:-INFO}", KME_ID: kme-b, KMS_PORT: "8445", KMS_UPSTREAM: "kms-b:8080" }
+    ports: ["8445:8445"]
+    networks: { default: { aliases: [kme-b] } }
+    volumes: ["../caddy/${CADDYFILE:-Caddyfile.mtls}:/etc/caddy/Caddyfile:ro", ../pki/certs:/pki:ro, caddy_data_b:/data]
+
+volumes:
+  caddy_data_a: # keeps Caddy's local CA stable across restarts (CADDYFILE=Caddyfile)
+  caddy_data_b:

@@ -1,0 +1,227 @@
+/* =====================================================================
+   Copyright © 2026 XBC-Digital GmbH. All rights reserved.
+   The XBC corporate design in this file (layout, colours, typography) and
+   the XBC logo (xbc-logo.png) are not licensed under the Apache License 2.0
+   that covers doronicum; see NOTICE. They may be used, unmodified, only to
+   build doronicum's own manuals.
+
+   doronicum PDF manuals: print stylesheet for WeasyPrint (docs/manual/build.py).
+   XBC-Digital technical-documentation style: small fonts, narrow side
+   margins, full-width tables, no serif, portrait only, split-safe layout.
+   Fonts come from the system (fontconfig): Open Sans, and Hack Nerd Font Mono
+   or Hack for code (Ubuntu: fonts-open-sans, fonts-hack).
+   ===================================================================== */
+
+/* ---- XBC palette ----------------------------------------------------- */
+:root {
+  --xbc-green:           #5FB670;
+  --xbc-dark-green:      #366940;
+  --xbc-light-green:     #CEFFD2;
+  --xbc-highlight-green: #7DF194;
+  --xbc-black:           #000000;
+  --xbc-grey:            #DDE0DA;
+  --xbc-light-grey:      #EAF2EF;
+  --xbc-white:           #FFFFFF;
+}
+
+/* ---- Page: A4 portrait, narrow side margins, running header/footer --- */
+@page {
+  size: A4 portrait;              /* never landscape */
+  margin: 16mm 11mm 15mm 11mm;    /* small left/right margins */
+
+  @top-left {
+    content: string(doc-title);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 7pt;
+    color: var(--xbc-dark-green);
+    vertical-align: bottom;
+    padding-bottom: 2mm;
+  }
+  @top-right {
+    content: '> the new tech power.';
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 700;
+    font-size: 7pt;
+    color: var(--xbc-green);
+    vertical-align: bottom;
+    padding-bottom: 2mm;
+  }
+  @bottom-left {
+    content: '© 2026 XBC-Digital GmbH';
+    font-family: 'Open Sans', sans-serif;
+    font-size: 7pt;
+    color: var(--xbc-grey);
+    vertical-align: top;
+    padding-top: 2mm;
+  }
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 7pt;
+    color: var(--xbc-dark-green);
+    vertical-align: top;
+    padding-top: 2mm;
+  }
+}
+
+/* ---- Base typography (small, technical-doc scale) -------------------- */
+* { box-sizing: border-box; }
+
+html { font-size: 9.5pt; }        /* compact body text */
+
+body {
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 400;
+  font-size: 9.5pt;
+  line-height: 1.45;
+  color: var(--xbc-black);
+  background: var(--xbc-white);
+  margin: 0;
+  hyphens: none;
+}
+
+p { margin: 0 0 0.5rem 0; }
+
+/* ---- Headings: green accent, never serif, never orphaned ------------- */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 700;
+  color: var(--xbc-black);
+  line-height: 1.2;
+  break-after: avoid;            /* keep heading with following content */
+  break-inside: avoid;
+  margin: 0.9rem 0 0.35rem 0;
+}
+h1 {
+  font-size: 17pt;
+  color: var(--xbc-dark-green);
+  border-bottom: 2pt solid var(--xbc-green);
+  padding-bottom: 1.5mm;
+  margin-top: 0;
+  string-set: doc-title content();   /* first H1 → running header */
+}
+h2 {
+  font-size: 12.5pt;
+  border-left: 3pt solid var(--xbc-green);
+  padding-left: 2.5mm;
+}
+h3 { font-size: 10.5pt; color: var(--xbc-dark-green); }
+h4 { font-size: 9.5pt; }
+h5, h6 { font-size: 9pt; color: var(--xbc-dark-green); }
+
+/* keep heading glued to the block that follows it */
+h1 + *, h2 + *, h3 + *, h4 + * { break-before: avoid; }
+
+/* ---- Links ----------------------------------------------------------- */
+a { color: var(--xbc-dark-green); text-decoration: none; overflow-wrap: anywhere; }
+
+/* ---- Lists: XBC green '>' marker ------------------------------------- */
+ul { list-style: none; padding-left: 1.1rem; margin: 0 0 0.5rem 0; }
+ul > li { position: relative; margin-bottom: 0.15rem; }
+ul > li::before {
+  content: '>';
+  color: var(--xbc-green);
+  font-weight: 700;
+  position: absolute;
+  left: -1.0rem;
+}
+ol { padding-left: 1.4rem; margin: 0 0 0.5rem 0; }
+ol > li { margin-bottom: 0.15rem; }
+ol > li::marker { color: var(--xbc-green); font-weight: 700; }
+
+/* ---- Code: monospace, small ------------------------------------------ */
+code, kbd, samp {
+  font-family: 'Hack Nerd Font Mono', 'Hack', monospace;
+  font-size: 8pt;
+}
+:not(pre) > code {
+  background: var(--xbc-light-grey);
+  padding: 0.05rem 0.3rem;
+  color: var(--xbc-dark-green);
+}
+pre {
+  font-family: 'Hack Nerd Font Mono', 'Hack', monospace;
+  font-size: 8pt;
+  line-height: 1.4;
+  background: var(--xbc-light-grey);
+  border-left: 3pt solid var(--xbc-green);
+  padding: 2mm 3mm;
+  margin: 0.5rem 0;
+  white-space: pre-wrap;          /* wrap long code so nothing is clipped */
+  overflow-wrap: anywhere;
+  break-inside: avoid;            /* keep a code block on one page if it fits */
+}
+pre code { background: none; padding: 0; color: var(--xbc-black); font-size: 8pt; }
+
+/* ---- Tables: full content width, no wrap, split-safe ----------------- */
+table {
+  width: 100%;                    /* expand to the margins */
+  border-collapse: collapse;
+  margin: 0.6rem 0;
+  font-size: 8pt;                 /* compact so wide tables still fit */
+  break-inside: avoid;            /* keep small tables whole */
+}
+thead { display: table-header-group; }   /* repeat header if a long table splits */
+tr { break-inside: avoid; }              /* never split a single row */
+th, td {
+  border: 0.5pt solid var(--xbc-grey);
+  padding: 1.2mm 2mm;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;            /* default: data cells never wrap */
+}
+th {
+  background: var(--xbc-green);
+  color: var(--xbc-white);
+  font-weight: 700;
+}
+tbody tr:nth-child(even) { background: var(--xbc-light-grey); }
+
+/* Prose-heavy tables (auto-flagged by the converter) wrap instead of
+   clipping, so long free-text columns stay fully visible without
+   landscape orientation. Content-based layout sizes each column to its
+   content: short columns (ports, counts, flags) stay narrow, long prose
+   columns absorb the remaining width and wrap only where needed. */
+table.wrap { table-layout: auto; }
+table.wrap th, table.wrap td { white-space: normal; overflow-wrap: break-word; }
+
+/* Tall tables (auto-flagged) may break at row boundaries so they don't
+   strand a near-empty page. Rows still never split (tr break-inside:avoid)
+   and the green header repeats on each page (thead header-group). */
+table.long { break-inside: auto; }
+
+/* ---- Blockquotes ----------------------------------------------------- */
+blockquote {
+  border-left: 3pt solid var(--xbc-green);
+  background: var(--xbc-light-grey);
+  margin: 0.5rem 0;
+  padding: 1.5mm 3mm;
+  color: var(--xbc-dark-green);
+  break-inside: avoid;
+}
+
+/* ---- Rules & images -------------------------------------------------- */
+hr { border: none; border-top: 1pt solid var(--xbc-grey); margin: 0.8rem 0; }
+img { max-width: 100%; break-inside: avoid; }
+
+/* ---- Title block (optional, emitted by converter) -------------------- */
+.xbc-doc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2pt solid var(--xbc-green);
+  padding-bottom: 2mm;
+  margin-bottom: 4mm;
+  break-after: avoid;
+}
+.xbc-doc-header img { height: 9mm; width: auto; }
+.xbc-doc-header .meta { font-size: 7.5pt; color: var(--xbc-dark-green); text-align: right; }
+.xbc-doc-rights { font-size: 6.5pt; color: #555; margin: -2mm 0 4mm 0; break-after: avoid; }
+
+/* ---- Manuals: smart page breaks -------------------------------------- */
+h2 { break-before: page; }
+h2.first { break-before: auto; }
+hr { display: none; }
+p, li { orphans: 3; widows: 3; }
+ul, ol { break-inside: avoid; }
+img, svg, figure { break-inside: avoid; max-width: 100%; }

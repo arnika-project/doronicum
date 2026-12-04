@@ -27,6 +27,7 @@ In a hurry: [QUICKSTART.md](QUICKSTART.md) has the same first steps as copy-and-
   - [10. Logs, debugging and faults](#10-logs-debugging-and-faults)
   - [11. FIPS 140-3](#11-fips-140-3)
   - [12. Troubleshooting](#12-troubleshooting)
+  - [13. Post-quantum cryptography](#13-post-quantum-cryptography)
 
 ---
 
@@ -45,8 +46,8 @@ Every release carries static binaries for Linux, macOS and FreeBSD on amd64 and 
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing          # macOS: shasum -a 256 -c SHA256SUMS --ignore-missing
-tar -xzf doronicum-v0.0.5-linux-amd64.tar.gz
-tar -xzf qkdpki-v0.0.5-linux-amd64.tar.gz
+tar -xzf doronicum-v0.0.6-linux-amd64.tar.gz
+tar -xzf qkdpki-v0.0.6-linux-amd64.tar.gz
 sudo install doronicum-linux-amd64 /usr/local/bin/doronicum
 sudo install qkdpki-linux-amd64 /usr/local/bin/qkdpki
 ```
@@ -63,7 +64,7 @@ make build                 # build/doronicum
 make build TAGS=tlsx       # with tlsx (TLS-PSK, TLS_IMPL=tlsx)
 make build FIPS=1          # FIPS 140-3 build
 make qkdpki                # build/qkdpki
-make dist VERSION=v0.0.5   # every release archive in build/dist/
+make dist VERSION=v0.0.6   # every release archive in build/dist/
 ```
 
 Without make: `CGO_ENABLED=0 go build -o doronicum .` and `go build -o qkdpki ./cmd/qkdpki`.
@@ -86,7 +87,7 @@ LISTEN=127.0.0.1:8080 doronicum
 ```
 
 ```
-======== doronicum KMS simulator v0.0.5 ========
+======== doronicum KMS simulator v0.0.6 ========
 [CONF] listen address=127.0.0.1:8080 (LISTEN)
 [WARN] KEY_SEED not set: the built-in default seed 000102030405060708090a0b0c0d0e0f, the same for everyone; keys are predictable (doronicum seed makes a secret one)
 [CONF] node=local kme=CONSA SAEs=[CONSA CONSB] SKIP=[Alice Bob]
@@ -141,7 +142,7 @@ Two KMEs on one simulated QKD link, the usual point-to-point setup: encryptor A 
 
 **What "simulated QKD link" means.** A real QKD link is a fibre between two QKD devices that leaves both ends with the same secret key material; the keys themselves are never sent over a network. doronicum simulates that result, not the fibre: the two KMEs of a link share `KEY_SEED`, and each computes the same key from it and the key ID. **For keys between the two ends of a link, nothing is sent between the KMEs**: no connection, no request, nothing on the network. The KMEs of a link talk to each other only when a key must leave the link, towards another QKD network through an interworking node (§6, §7): then kme-a passes that key to kme-b over the plain HTTP `LISTEN` port (`POST /link/v1/keys`, one-time padded with the link key), standing in for the vendor-internal transport of a real QKD network. In a pair, the `url` entries and the `LISTEN` ports carry no key traffic.
 
-![A native pair: two doronicum processes (one per host), each with its SAE port over mutual TLS and a private plain HTTP port for the QKD link; same network.json and KEY_SEED](img/native-pair.svg)
+![A native pair: two doronicum processes (one per host), each with its SAE port over mutual TLS and a private plain HTTP port (LISTEN) between the KMEs; same network.json and KEY_SEED](img/native-pair.svg)
 
 `network.json`, the same on both hosts (or leave out `NETWORK` for the built-in pair):
 
@@ -342,7 +343,7 @@ qkdpki check 192.0.2.11:9445 --ca pki/ca.crt --client kms-x.crt --client-key kms
 ```
 
 ```
-OK   198.51.100.20:9447: TLS 1.3 TLS_AES_128_GCM_SHA256, CN=kme-x, …
+OK   198.51.100.20:9447: TLS 1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768, CN=kme-x, …
 OK   198.51.100.20:9447: GET /kmapi/versions: 200 OK {"capabilities":["synchronous_mode"],"versions":["v1"]}
 ```
 
@@ -430,7 +431,7 @@ Every setting is an environment variable.
 | `INTEROP_CERT`, `INTEROP_KEY`, `INTEROP_CA` | — | what an interworking KME presents and trusts when it calls the other (TLS 1.3) |
 | `PSK_LISTEN`, `PSK_FILE` | —, `pki/certs/psk.txt` | SKIP over TLS-PSK (`doronicum-tlsx` only): port, and the `identity:hexkey` file |
 | `KME_ID` | `CONSA` | single process: its KME ID (match the CN of its certificate) |
-| `SAE_IDS` | `CONSA,CONSB` | single process: the two SAE IDs |
+| `SAE_IDS` | `CONSA,CONSB` | single process: the SAE IDs, at least two |
 | `SKIP_LOCAL_ID`, `SKIP_REMOTE_ID` | `Alice`, `Bob` | single process: the two SKIP Key Providers |
 | `FREEZE` | — | `<SAE ID>`, `both`, `skip`, `interop` or `all`: accept requests but never answer (a hung KMS) |
 | `KEY_ID_PREFIX` | `true` | `false`: ETSI key IDs are plain random UUIDv4, without the `ffffffff-` start some IKEv2 clients require |
@@ -461,6 +462,7 @@ doronicum logs to stderr; redirect it (`doronicum 2>> kme-a.log`) or let a servi
 | `[CONF] …` | the configuration at start: ports, node, SAEs, TLS, FIPS mode |
 | `[INFO] [<status>] <METHOD> <path> from <ip:port> [<identity>]` | one request; the identity is the client certificate subject, or `PSK="<identity>"` |
 | `[LINK] …`, `[ETSI020] …`, `[HANDOVER] …` | keys crossing a QKD link or an interworking node |
+| `[FREEZE] [---] <METHOD> <path> from <ip:port>` | a request held open by `FREEZE`, never answered |
 | `[TLS] http: TLS handshake error from <ip:port>: <why>` | a client that failed TLS: no or wrong client certificate, no common cipher suite, or it refused the KME certificate |
 | `[WARN] …`, `[ERROR] …` | something to read: a KME that does not answer, bad configuration (`[ERROR]` at start stops the process) |
 | `[DEBUG] [REQ]`, `[DEBUG] [RESP]`, `[DEBUG] [TLS] …` | with `DEBUG=true`: full bodies (keys included), the negotiated TLS version, suite and group per connection |
@@ -475,7 +477,7 @@ To test how an encryptor handles a KMS that fails, start a KME with `FREEZE`: it
 
 All of doronicum's cryptography (TLS, HKDF, HMAC, random keys) comes from the Go standard library. The `doronicum-fips` binary is built with the CMVP-certified Go Cryptographic Module v1.0.0 and runs in FIPS 140-3 mode; any other build does too with `GODEBUG=fips140=on`. The log says which: `[CONF] FIPS 140-3 mode=true`.
 
-In FIPS mode TLS uses only approved algorithms (AES-GCM; X25519MLKEM768, P-256, P-384, P-521; the Extended Master Secret in TLS 1.2), and TLS-PSK and `TLS_IMPL=tlsx` refuse to start. `qkdpki` is not a FIPS tool: its default `.p12` bundles use 3DES, which many encryptors still require; FIPS-mode encryptors take `.crt` with `.enc.key` instead ([QKDPKI.md §2](QKDPKI.md#2-what-encryptors-require)).
+In FIPS mode TLS uses only approved algorithms (AES-GCM; X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM1024, P-256, P-384, P-521; the Extended Master Secret in TLS 1.2), and TLS-PSK and `TLS_IMPL=tlsx` refuse to start. `doronicum-fips` cannot load ML-DSA certificates: the v1.0.0 module has no ML-DSA ([§13](#13-post-quantum-cryptography)). `qkdpki` is not a FIPS tool: its default `.p12` bundles use 3DES, which many encryptors still require; FIPS-mode encryptors take `.crt` with `.enc.key` instead ([QKDPKI.md §2](QKDPKI.md#2-what-encryptors-require)).
 
 ---
 
@@ -492,5 +494,56 @@ In FIPS mode TLS uses only approved algorithms (AES-GCM; X25519MLKEM768, P-256, 
 | the encryptor rejects the KME certificate | its address is not in the certificate, it does not trust `ca.crt`, or it pins an older certificate | `qkdpki check <address>:<port> --kme-id <kme>`, then `qkdpki update <kme> --ip <address>` |
 | `503` on `enc_keys` across networks | the ETSI 020 path is down: kme-b or kme-c not running, `INTEROP_*` wrong, or `interop_url` not in the certificate | `[ETSI020]` and `[HANDOVER]` lines in kme-b's log |
 | certificates "not yet valid" on the encryptor | its clock is behind | NTP on the encryptor |
+| `[ERROR] NETWORK: node "x": no link or interop to another node, so it has no peer` | a node in the topology that reaches no other node | add it to `links` or `interop`, or remove it |
+| `remote error: tls: internal error` on TLS 1.2; `[WARN] TLS_CERT …: ML-DSA works in TLS 1.3 only` | an ML-DSA server certificate: ML-DSA exists only in TLS 1.3 | TLS 1.3 on the encryptor, or an RSA/ECDSA certificate ([§13](#13-post-quantum-cryptography)) |
 
 Doubt whether doronicum or the encryptor is wrong? doronicum's own test suite checks it against the specifications: [TESTING.md](TESTING.md).
+
+---
+
+## 13. Post-quantum cryptography
+
+A QKD key is only as safe as the channel that delivers it to the encryptor. An attacker who records ETSI 014 or SKIP traffic today could decrypt it once a quantum computer breaks the TLS key exchange (X25519, ECDHE), and so learn the keys ("harvest now, decrypt later"). The answer is a post-quantum key exchange on the SAE interface. Certificates matter less here: they authenticate only while the connection is set up, so they cannot be broken afterwards.
+
+| Interface | Cryptography | Post-quantum |
+| --- | --- | --- |
+| ETSI 014 and SKIP, mutual TLS (`TLS_LISTEN`) | TLS key exchange | **on by default**: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 (ML-KEM hybrids, FIPS 203) and MLKEM1024 come first, for clients that offer them (TLS 1.3) |
+| | certificates | RSA or ECDSA by default; ML-DSA (FIPS 204) with `qkdpki --key mldsa65`, TLS 1.3 only |
+| ETSI 020 (`INTEROP_LISTEN` and its client) | TLS 1.3 | the same groups; ML-DSA certificates work on both sides |
+| SKIP over TLS-PSK (`PSK_LISTEN`) | PSK plus (EC)DHE | the 256-bit PSK is already quantum-safe; TLS 1.3 adds the ML-KEM groups |
+| keys (`KEY_SEED`) | HKDF-SHA256, 256-bit keys | symmetric: not broken by a quantum computer |
+| key IDs | HMAC-SHA256 tag | symmetric |
+| relay between networks (`/link/v1/keys`) | one-time pad | information-theoretically secure |
+| `.enc.key` | AES-256-CBC, PBKDF2-SHA256 | symmetric |
+
+**Recommendation.** Nothing needs switching on in doronicum: a client that offers an ML-KEM group gets it. Configure encryptors to offer one (X25519MLKEM768, or SecP384r1MLKEM1024 where CNSA 2.0 applies) and check what they negotiate: the group is in `qkdpki check` and, with `DEBUG=true`, in each `[DEBUG] [TLS]` log line. Keep RSA or ECDSA certificates until the encryptor imports ML-DSA. Use an ML-DSA PKI to test encryptors that do ([QKDPKI.md §3.26](QKDPKI.md#326-a-post-quantum-pki-ml-dsa)).
+
+Check the group a KME negotiates. `qkdpki check` names it after the cipher suite:
+
+```bash
+qkdpki check 127.0.0.1:8444 --client sae-a
+```
+
+```
+OK   127.0.0.1:8444: TLS 1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768, CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1, RSA 2048, until …
+```
+
+With OpenSSL 3.5 or later, choose the group as a CNSA 2.0 client would (`MLKEM1024` for pure ML-KEM):
+
+```bash
+openssl s_client -connect 127.0.0.1:8444 -groups SecP384r1MLKEM1024 -CAfile pki/certs/ca.crt \
+  -cert pki/certs/client-sae-a.crt -key pki/certs/client-sae-a.key -verify_hostname kme-a </dev/null 2>/dev/null |
+  grep -E 'Negotiated|Verify return'
+```
+
+```
+Negotiated TLS1.3 group: SecP384r1MLKEM1024
+Verify return code: 0 (ok)
+```
+
+Limits:
+
+- ML-DSA exists only in TLS 1.3. With an ML-DSA certificate, doronicum logs `[WARN] TLS_CERT …: ML-DSA works in TLS 1.3 only` and TLS 1.2 clients fail with `tls: internal error`.
+- `doronicum-fips` is built with the Go Cryptographic Module v1.0.0, which has no ML-DSA: it refuses ML-DSA certificates (`[ERROR] TLS_CERT/TLS_KEY: … mldsa: unavailable in FIPS 140-3 Go Cryptographic Module v1.0.0`). It does offer every ML-KEM group.
+- `Caddyfile.mtls` offers X25519MLKEM768 only, as Caddy 2.10 knows no other ML-KEM group.
+- TLS 1.2 has no post-quantum key exchange. The TLS 1.2 DHE_PSK suites of SKIP rely on the PSK, which is quantum-safe.

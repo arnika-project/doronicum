@@ -1,0 +1,58 @@
+# Run from the repository root (or use the make targets). One ETSI 014 / SKIP pair, two KMEs on
+# one QKD link (network-ab.json), over plain HTTP on loopback: kms-a :8081, kms-b :8082.
+#
+#   sae-a ─014─▶ kms-a (kme-a) ══ QKD ══ kms-b (kme-b) ◀─014─ sae-b
+#
+#   docker compose -f docker/compose.yaml up                                    (make up)
+#
+# TLS on the SAE ports :8444/:8445, mutual TLS with the certificates from qkdpki (make pki):
+#   + -f docker/compose.tls.yaml   doronicum's built-in TLS (make up FRONT=tls, preferred;
+#                                      FRONT=tlsx: the same served by tlsx, TLS_IMPL=tlsx)
+#   + -f docker/compose.caddy.yaml     a Caddy reverse proxy per KME (make up FRONT=caddy)
+# TLS-PSK for SKIP on :8448/:8449: + -f docker/compose.psk.yaml (make up PSK=1)
+# ETSI 020 (two pairs, make up-etsi020): + -f docker/compose.etsi020.yaml, then the ETSI 020 link
+#   (-f docker/compose.interop.yaml, or Caddy's -f docker/compose.caddy.etsi020.yaml) and the SAE
+#   ports of c, d (-f docker/compose.tls.etsi020.yaml, -f docker/compose.psk.etsi020.yaml)
+# Arnika: + -f docker/compose.arnika.yaml (needs TLS).
+#
+# The two KMEs of a QKD link share KEY_SEED_AB (unset: the built-in default seed). DEBUG=true and
+# CADDY_LOG_LEVEL=DEBUG turn on debug logging (the make seq-* test sequences set both).
+name: doronicum
+
+x-kms: &kms
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+    network: ${BUILD_NETWORK:-default} # ci/lab.sh: host, for downloads where container networks have no NAT
+    args:
+      HTTP_PROXY: ${HTTP_PROXY:-} # a proxy for the build's downloads only (go mod, apk), not kept in the image
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-}
+      GOPROXY: ${GOPROXY:-}
+      VERSION: ${VERSION:-dev}
+      TAGS: ${TAGS:-} # tlsx: with tlsx, for TLS-PSK (docker/compose.psk.yaml) and TLS_IMPL=tlsx
+      GOFIPS140: ${GOFIPS140:-off} # v1.0.0: the certified Go Cryptographic Module, FIPS mode on (make FIPS=1)
+  image: doronicum:dev
+
+x-kms-env: &kms-env
+  NETWORK: /etc/doronicum/network.json
+  LISTEN: ":8080" # not the node's url (a container name): every interface, published below
+  DEBUG: ${DEBUG:-false}
+  INTEROP_CA: /pki/ca.crt
+  TLS_IMPL: ${TLS_IMPL:-tls} # tlsx: built-in TLS from tlsx instead of crypto/tls (make FRONT=tlsx)
+
+x-kms-volumes: &kms-volumes
+  - ./network-ab.json:/etc/doronicum/network.json:ro
+  - ../pki/certs:/pki:ro
+
+services:
+  kms-a:
+    <<: *kms
+    environment: { <<: *kms-env, NODE: a, KEY_SEED: "${KEY_SEED_AB:-}", FREEZE: "${FREEZE_A:-}" }
+    volumes: *kms-volumes
+    ports: ["127.0.0.1:8081:8080"] # plain HTTP, loopback only
+  kms-b:
+    <<: *kms
+    environment: { <<: *kms-env, NODE: b, KEY_SEED: "${KEY_SEED_AB:-}", FREEZE: "${FREEZE_B:-}" }
+    volumes: *kms-volumes
+    ports: ["127.0.0.1:8082:8080"]

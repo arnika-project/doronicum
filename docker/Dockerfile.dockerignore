@@ -1,0 +1,7 @@
+# Build context of Dockerfile: only the Go sources it copies (no certificates, keys, build
+# output, git metadata or private files).
+*
+!go.mod
+!go.sum
+!*.go
+!kms

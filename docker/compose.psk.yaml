@@ -1,0 +1,11 @@
+# TLS-PSK for SKIP on top of docker/compose.yaml, with or without a TLS front end (make up PSK=1): kms-a :8448
+# and kms-b :8449 (PSK_LISTEN, kms/front), keys in pki/certs/psk.txt ("identity:hexkey" lines,
+# qkdpki psk <identity>). Needs an image built with TAGS=tlsx, and no FIPS mode.
+
+services:
+  kms-a:
+    environment: { PSK_LISTEN: ":8448", PSK_FILE: /pki/psk.txt }
+    ports: ["8448:8448"]
+  kms-b:
+    environment: { PSK_LISTEN: ":8449", PSK_FILE: /pki/psk.txt }
+    ports: ["8449:8449"]

@@ -1,0 +1,53 @@
+# ETSI GS QKD 020 on top of docker/compose.yaml and a TLS front end (make up-etsi020):
+#
+#   sae-a ─▶ kms-a ══ QKD ══ kms-b ── ETSI 020 ── kms-c ══ QKD ══ kms-d ◀─ sae-d
+#
+# Two QKD networks, a ═ b (KEY_SEED_AB) and c ═ d (KEY_SEED_CD). b and c sit in one interworking
+# node and pass keys with ETSI 020 on :9445/:9446 (TLS 1.3, KME certificates), so a key can be
+# provided for a <-> d. The ETSI 020 link comes from docker/compose.interop.yaml (built-in TLS) or
+# docker/compose.caddy.etsi020.yaml (Caddy); the SAEs of c and d use plain HTTP (:8083/:8084)
+# unless docker/compose.tls.etsi020.yaml or docker/compose.psk.etsi020.yaml adds their TLS ports.
+#
+#   docker compose -f docker/compose.yaml -f docker/compose.tls.yaml -f docker/compose.etsi020.yaml \
+#     -f docker/compose.interop.yaml -f docker/compose.tls.etsi020.yaml up
+
+x-kms: &kms
+  image: doronicum:dev
+
+x-kms-env: &kms-env
+  NETWORK: /etc/doronicum/network.json
+  LISTEN: ":8080"
+  DEBUG: ${DEBUG:-false}
+  INTEROP_CA: /pki/ca.crt
+  TLS_IMPL: ${TLS_IMPL:-tls}
+
+x-kms-volumes: &kms-volumes
+  - ./network-abcd.json:/etc/doronicum/network.json:ro
+  - ../pki/certs:/pki:ro
+
+services:
+  kms-a:
+    volumes: *kms-volumes # same target: replaces network-ab.json
+  kms-b:
+    environment:
+      INTEROP_CERT: /pki/server-kme-b.crt
+      INTEROP_KEY: /pki/server-kme-b.key
+    volumes: *kms-volumes
+  kms-c:
+    <<: *kms
+    depends_on: [kms-a] # kms-a builds doronicum:dev
+    environment:
+      <<: *kms-env
+      NODE: c
+      KEY_SEED: "${KEY_SEED_CD:-}"
+      FREEZE: "${FREEZE_C:-}"
+      INTEROP_CERT: /pki/server-kme-c.crt
+      INTEROP_KEY: /pki/server-kme-c.key
+    volumes: *kms-volumes
+    ports: ["127.0.0.1:8083:8080"]
+  kms-d:
+    <<: *kms
+    depends_on: [kms-a]
+    environment: { <<: *kms-env, NODE: d, KEY_SEED: "${KEY_SEED_CD:-}", FREEZE: "${FREEZE_D:-}" }
+    volumes: *kms-volumes
+    ports: ["127.0.0.1:8084:8080"]

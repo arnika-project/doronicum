@@ -1,0 +1,16 @@
+# The ETSI GS QKD 020 link of the two-pair setup, built-in TLS (after docker/compose.etsi020.yaml;
+# every make up-etsi020 except FRONT=caddy): kms-b/kms-c serve ETSI 020 on :9445/:9446 themselves
+# (INTEROP_LISTEN, mutual TLS 1.3, KME certificates) under the names kme-b/kme-c, whatever the SAEs use.
+
+x-tls: &tls
+  TLS_CA: /pki/ca.crt
+
+services:
+  kms-b:
+    environment: { <<: *tls, INTEROP_LISTEN: ":9445", TLS_CERT: /pki/server-kme-b.crt, TLS_KEY: /pki/server-kme-b.key }
+    ports: ["9445:9445"]
+    networks: { default: { aliases: [kme-b] } }
+  kms-c:
+    environment: { <<: *tls, INTEROP_LISTEN: ":9446", TLS_CERT: /pki/server-kme-c.crt, TLS_KEY: /pki/server-kme-c.key }
+    ports: ["9446:9446"]
+    networks: { default: { aliases: [kme-c] } }

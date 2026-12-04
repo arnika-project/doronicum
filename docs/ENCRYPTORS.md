@@ -74,7 +74,7 @@ The cycle, step by step (§2–§6):
 
 ## 3. Certificates and keys
 
-`qkdpki` ([manual](QKDPKI.md); `make qkdpki` builds `build/qkdpki`, releases ship it) writes everything to `pki/certs/` and keeps the CA across runs, because devices trust it. `make up` runs `qkdpki setup` for the default set. Server certificates must name the address the encryptor dials (some encryptors check the IP SAN, others the CN = KME ID; doronicum's certificates satisfy both):
+`qkdpki` ([manual](QKDPKI.md); `make qkdpki` builds `build/qkdpki`, releases ship it) writes everything to `pki/certs/` and keeps the CA across runs, because devices trust it. `make up FRONT=tls` (any front end but `none`, or `PSK=1`) runs `qkdpki setup` for the default set. Server certificates must name the address the encryptor dials (some encryptors check the IP SAN, others the CN = KME ID; doronicum's certificates satisfy both):
 
 ```bash
 qkdpki setup kme-a=192.0.2.10 kme-b=192.0.2.10      # server certs for the Docker host's address (keeps an existing CA)
@@ -249,7 +249,7 @@ DEBUG=true make up FRONT=tlsx    # tlsx, the same versions, suites and groups (T
 DEBUG=true make up FRONT=caddy   # Caddy in front, then docker logs doronicum-caddy-a-1
 ```
 
-All three offer TLS 1.2 (ECDHE with AES-GCM or ChaCha20) and 1.3, key exchange X25519MLKEM768, X25519, P-256, P-384, P-521, and require a client certificate signed by the CA. If all three refuse the encryptor, its TLS settings are the cause (version, suite, group, certificate, clock).
+All three offer TLS 1.2 (ECDHE with AES-GCM or ChaCha20) and 1.3, key exchange X25519MLKEM768, X25519, P-256, P-384, P-521 (built-in TLS and tlsx also the post-quantum SecP256r1MLKEM768, SecP384r1MLKEM1024 and MLKEM1024), and require a client certificate signed by the CA. If all three refuse the encryptor, its TLS settings are the cause (version, suite, group, certificate, clock).
 
 ### H. FIPS 140-3
 
@@ -257,7 +257,7 @@ All three offer TLS 1.2 (ECDHE with AES-GCM or ChaCha20) and 1.3, key exchange X
 DEBUG=true make up FRONT=tls FIPS=1      # the CMVP-certified Go Cryptographic Module, FIPS mode on
 ```
 
-The start-up log says `[CONF] FIPS 140-3 mode=true`. TLS is limited to approved algorithms (AES-GCM; X25519MLKEM768, P-256, P-384, P-521; TLS 1.2 with Extended Master Secret), the shape a FIPS-mode encryptor expects. TLS-PSK and `FRONT=tlsx` refuse to start in FIPS mode.
+The start-up log says `[CONF] FIPS 140-3 mode=true`. TLS is limited to approved algorithms (AES-GCM; the ML-KEM groups, P-256, P-384, P-521; TLS 1.2 with Extended Master Secret), the shape a FIPS-mode encryptor expects. TLS-PSK and `FRONT=tlsx` refuse to start in FIPS mode.
 
 ### I. Outages, hangs and re-keying
 

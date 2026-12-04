@@ -1,0 +1,58 @@
+name: Manuals
+
+# The PDF manuals (docs/manual/build.py): doronicum-manual-<version>.pdf and
+# qkdpki-manual-<version>.pdf, for release binaries and native use only.
+# Run by hand (Actions > Manuals), or by the release workflow, which attaches them.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version in titles and file names, e.g. v0.1.0 (empty: git describe)'
+        required: false
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version in titles and file names, e.g. v0.1.0'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  manuals:
+    name: PDF manuals
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # git describe, when no version is given
+
+      - name: WeasyPrint, fonts, pdftotext
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 fonts-open-sans fonts-hack poppler-utils
+          python3 -m venv /tmp/manuals
+          /tmp/manuals/bin/pip install --quiet weasyprint markdown
+
+      - name: Build
+        run: /tmp/manuals/bin/python docs/manual/build.py ${VERSION:+--version "$VERSION"} --out build/manuals
+
+      - name: Check the text
+        run: |
+          for f in build/manuals/*.pdf; do
+            pdftotext "$f" - > "${f%.pdf}.txt"
+            if grep -n -i -E 'docker|go build|make dist|\bslave\b' "${f%.pdf}.txt" | grep -v -E 'slave_SAE_ID|additional_slave'; then
+              echo "::error::$f mentions Docker, building from source or 'slave'"
+              exit 1
+            fi
+            echo "$f: $(pdfinfo "$f" | grep Pages)"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manuals
+          path: build/manuals/*.pdf

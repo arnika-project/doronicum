@@ -15,7 +15,7 @@ Download `doronicum-<version>-<os>-<arch>.tar.gz` and `qkdpki-<version>-<os>-<ar
 
 ```bash
 P=linux-amd64
-V=v0.0.5
+V=v0.0.6
 ```
 
 Unpack both and install them to `/usr/local/bin`:
@@ -91,7 +91,7 @@ qkdpki check 127.0.0.1:8444 --client sae-a --get /api/v1/keys/sae-b/enc_keys | t
 ```
 
 ```
-OK   127.0.0.1:8444: TLS 1.3 TLS_AES_128_GCM_SHA256, CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1, RSA 2048, until …
+OK   127.0.0.1:8444: TLS 1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768, CN=kme-a, DNS kme-a,localhost, IP 127.0.0.1, RSA 2048, until …
 OK   127.0.0.1:8444: GET /api/v1/keys/sae-b/enc_keys: 200 OK {"keys":[{"key_ID":"3f6c…","key":"q9Xc…"}]}
 ```
 

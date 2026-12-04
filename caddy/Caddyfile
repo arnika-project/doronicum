@@ -1,0 +1,28 @@
+# TLS offloading in front of doronicum (which speaks plain HTTP only).
+#
+# KMS_SITE      hostname Caddy serves, default localhost
+# KMS_PORT      HTTPS port, default 8443
+# KMS_UPSTREAM  doronicum address,    default kms:8080 (compose service)
+# CADDY_LOG_LEVEL  INFO (default) or DEBUG
+#
+# Native run: KMS_UPSTREAM=127.0.0.1:8080 caddy run --config caddy/Caddyfile
+#
+# `tls internal` issues certs from Caddy's local CA. Root cert:
+#   compose: docker compose -f docker/compose.yaml cp caddy:/data/caddy/pki/authorities/local/root.crt build/
+#   native:  caddy trust   (or ~/Library/Application Support/Caddy/pki/authorities/local/root.crt)
+
+{
+	admin off
+	log {
+		level {$CADDY_LOG_LEVEL:INFO} # DEBUG: TLS handshakes (e.g. missing client certs), proxied requests
+	}
+}
+
+{$KMS_SITE:localhost}:{$KMS_PORT:8443} {
+	tls internal
+	@kme path /link/* /kmapi/*
+	respond @kme 404 # KME-to-KME only (QKD link, ETSI GS QKD 020)
+	reverse_proxy {$KMS_UPSTREAM:kms:8080} {
+		header_up -X-Client-Subject # SAE identity comes from a verified client cert only (Caddyfile.mtls)
+	}
+}

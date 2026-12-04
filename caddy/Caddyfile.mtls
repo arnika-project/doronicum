@@ -1,0 +1,61 @@
+# mTLS front end for device integration (firewalls, routers, switches, arnika) and for
+# interworking KMEs. Certificates come from qkdpki (make pki, pki/certs).
+#
+# KME_ID        selects pki/server-<KME_ID>.crt, default CONSA
+# KMS_PORT      SAE port (ETSI GS QKD 014, SKIP), default 8443
+# INTEROP_PORT  KME port (ETSI GS QKD 020, TLS 1.3 only), default 9443
+# KMS_UPSTREAM  doronicum address, default kms:8080 (compose service)
+# PKI_DIR       certificate directory, default /pki (compose mount)
+# CADDY_LOG_LEVEL  INFO (default) or DEBUG
+#
+# The sites have no hostname on purpose: devices dial an IP and send no SNI.
+# Clients that check server cert CN == KME ID need one Caddy per KME ID.
+#
+# Native: KMS_UPSTREAM=127.0.0.1:8080 PKI_DIR=./pki/certs caddy run --config caddy/Caddyfile.mtls --adapter caddyfile
+
+{
+	admin off
+	log {
+		level {$CADDY_LOG_LEVEL:INFO} # DEBUG: TLS handshakes (e.g. missing client certs), proxied requests
+	}
+	servers {
+		# With client_auth Caddy requires Host == SNI, else HTTP 421. Devices dial an IP and
+		# send no SNI (server_name ""), so this must be off. Safe: one site per port.
+		strict_sni_host insecure_off
+	}
+}
+
+# SAEs: ETSI GS QKD 014 and SKIP. The client cert CN is the SAE ID.
+:{$KMS_PORT:8443} {
+	tls {$PKI_DIR:/pki}/server-{$KME_ID:CONSA}.crt {$PKI_DIR:/pki}/server-{$KME_ID:CONSA}.key {
+		curves x25519mlkem768 x25519 secp256r1 secp384r1 secp521r1 # default lacks P-384/P-521, the only groups of some hardened clients
+		client_auth {
+			mode require_and_verify
+			trust_pool file {$PKI_DIR:/pki}/ca.crt
+		}
+	}
+	@kme path /link/* /kmapi/*
+	respond @kme 404 # KME-to-KME only: QKD link (internal) and ETSI 020 (INTEROP_PORT)
+	reverse_proxy {$KMS_UPSTREAM:kms:8080} {
+		# verified client cert subject: the SAE ID (CN) and the log; overwrites any client-sent value
+		header_up X-Client-Subject {http.request.tls.client.subject}
+	}
+}
+
+# Interworking KMEs: ETSI GS QKD 020 §4.3, TLS 1.3, mutual authentication. The client cert CN
+# is the calling KME's ID.
+:{$INTEROP_PORT:9443} {
+	tls {$PKI_DIR:/pki}/server-{$KME_ID:CONSA}.crt {$PKI_DIR:/pki}/server-{$KME_ID:CONSA}.key {
+		protocols tls1.3
+		curves x25519mlkem768 x25519 secp256r1 secp384r1 secp521r1
+		client_auth {
+			mode require_and_verify
+			trust_pool file {$PKI_DIR:/pki}/ca.crt
+		}
+	}
+	@other not path /kmapi/*
+	respond @other 404
+	reverse_proxy {$KMS_UPSTREAM:kms:8080} {
+		header_up X-Client-Subject {http.request.tls.client.subject}
+	}
+}

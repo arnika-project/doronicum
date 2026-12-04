@@ -1,0 +1,10 @@
+{
+  "nodes": [
+    { "id": "a", "kme_id": "kme-a", "saes": ["sae-a"], "skip_ids": ["alice"], "url": "http://kms-a:8080" },
+    { "id": "b", "kme_id": "kme-b", "saes": ["sae-b"], "skip_ids": ["bob"],   "url": "http://kms-b:8080", "interop_url": "https://kme-b:9445" },
+    { "id": "c", "kme_id": "kme-c", "saes": ["sae-c"], "skip_ids": ["clara"], "url": "http://kms-c:8080", "interop_url": "https://kme-c:9446" },
+    { "id": "d", "kme_id": "kme-d", "saes": ["sae-d"], "skip_ids": ["dave"],  "url": "http://kms-d:8080" }
+  ],
+  "links": [["a", "b"], ["c", "d"]],
+  "interop": [["b", "c"]]
+}

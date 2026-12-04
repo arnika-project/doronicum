@@ -1,0 +1,66 @@
+# Arnika as the encryptor under test (make enc-arnika-*): two Arnika nodes, the latest v1.x release
+# (ARNIKA_VERSION), with a WireGuard tunnel between them. Each takes its keys from its own KME over
+# ETSI 014 and sets them as the tunnel's PSK; either node may be the master (enc_keys), the other
+# then fetches the key by ID (dec_keys), both name the peer's SAE in the path.
+#
+#   pair:      arnika-1 (sae-a) ─014─▶ kme-a ══ QKD ══ kme-b ◀─014─ arnika-2 (sae-b)
+#   ETSI 020:  arnika-1 (sae-a) ─014─▶ kme-a ══ kme-b ─020─ kme-c ══ kme-d ◀─014─ arnika-2 (sae-d)
+#              └──────────────────── WireGuard wg0, PSK from the KMS ────────────────────┘
+#
+# ARNIKA_KMS_1, ARNIKA_KMS_2: KME base URLs (http://kms-a:8080 plain HTTP, https://kme-a:8444 TLS;
+# the names match the server certificates), ARNIKA_SAE_2: sae-b or sae-d. The client certificates
+# are configured always; Arnika uses them for https:// only.
+#
+#   ARNIKA_VERSION=v1.0.1 ARNIKA_KMS_1=https://kme-a:8444 ARNIKA_KMS_2=https://kme-b:8445 \
+#     docker compose -f docker/compose.yaml -f docker/compose.tls.yaml -f docker/compose.arnika.yaml up
+
+x-arnika: &arnika
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile.arnika
+    network: ${BUILD_NETWORK:-default} # ci/lab.sh: host, for downloads where container networks have no NAT
+    args: # proxy: for the build's downloads only (apk, the Arnika release), not kept in the image
+      ARNIKA_VERSION: "${ARNIKA_VERSION:?ARNIKA_VERSION, e.g. v1.0.1}"
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-}
+  image: arnika:${ARNIKA_VERSION}
+  cap_add: [NET_ADMIN]
+  depends_on: [kms-a]
+  volumes: [../pki/certs:/pki:ro, arnika_keys:/keys]
+
+x-arnika-env: &arnika-env
+  LISTEN_ADDRESS: ":9998"
+  INTERVAL: "${ARNIKA_INTERVAL:-10s}"
+  CA_CERTIFICATE: /pki/ca.crt
+
+services:
+  arnika-1:
+    <<: *arnika
+    environment:
+      <<: *arnika-env
+      ME: arnika-1
+      PEER: arnika-2
+      WG_IP: 172.16.0.1
+      PEER_WG_IP: 172.16.0.2
+      ARNIKA_ID: "1"
+      SERVER_ADDRESS: arnika-2:9998
+      KMS_URL: "${ARNIKA_KMS_1:-http://kms-a:8080}/api/v1/keys/${ARNIKA_SAE_2:-sae-b}" # the peer's SAE ID
+      CERTIFICATE: /pki/client-sae-a.crt
+      PRIVATE_KEY: /pki/client-sae-a.key
+  arnika-2:
+    <<: *arnika
+    environment:
+      <<: *arnika-env
+      ME: arnika-2
+      PEER: arnika-1
+      WG_IP: 172.16.0.2
+      PEER_WG_IP: 172.16.0.1
+      ARNIKA_ID: "2"
+      SERVER_ADDRESS: arnika-1:9998
+      KMS_URL: "${ARNIKA_KMS_2:-http://kms-b:8080}/api/v1/keys/sae-a"
+      CERTIFICATE: /pki/client-${ARNIKA_SAE_2:-sae-b}.crt
+      PRIVATE_KEY: /pki/client-${ARNIKA_SAE_2:-sae-b}.key
+
+volumes:
+  arnika_keys: # WireGuard keys of both nodes, generated on first start

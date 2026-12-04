@@ -1,0 +1,20 @@
+# Built-in TLS on top of docker/compose.yaml (make up FRONT=tls, the default of the make seq-*
+# sequences): doronicum terminates mutual TLS itself (TLS_LISTEN, kms/front) on the SAE ports
+# :8444/:8445, under the names of its server certificates (kme-a, kme-b).
+#
+#   sae-a ─014─▶ kms-a :8444 ══ QKD ══ kms-b :8445 ◀─014─ sae-b
+#
+#   docker compose -f docker/compose.yaml -f docker/compose.tls.yaml up
+
+x-tls: &tls
+  TLS_CA: /pki/ca.crt
+
+services:
+  kms-a:
+    environment: { <<: *tls, TLS_LISTEN: ":8444", TLS_CERT: /pki/server-kme-a.crt, TLS_KEY: /pki/server-kme-a.key }
+    ports: ["8444:8444"]
+    networks: { default: { aliases: [kme-a] } }
+  kms-b:
+    environment: { <<: *tls, TLS_LISTEN: ":8445", TLS_CERT: /pki/server-kme-b.crt, TLS_KEY: /pki/server-kme-b.key }
+    ports: ["8445:8445"]
+    networks: { default: { aliases: [kme-b] } }

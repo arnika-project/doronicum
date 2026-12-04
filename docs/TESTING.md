@@ -28,7 +28,7 @@ This guide takes you from a fresh checkout to a passing test run, then shows how
 | Go (version in `go.mod`) | `make test` (unit tests), native builds, and `make pki` (`qkdpki setup`); without Go, `make pki` runs `qkdpki` in the Go build image |
 | [act](https://github.com/nektos/act) | optional: the GitHub CI job, locally |
 
-Free host ports: `8444`–`8447` (SAEs), `9445`–`9446` (ETSI 020), `8448`–`8449` (TLS-PSK), `127.0.0.1:8081`–`8084` (plain HTTP to each KMS, for debugging).
+Free host ports: `8444`–`8447` (SAEs), `9445`–`9446` (ETSI 020), `8448`–`8451` (TLS-PSK), `127.0.0.1:8081`–`8084` (plain HTTP to each KMS, for debugging).
 
 Certificates are created on first use (`qkdpki setup` → `pki/certs/`, with Go or in the Go build image), nothing to do by hand.
 
@@ -82,7 +82,7 @@ ETSI 014 has no psk cell: §5.1 identifies the SAE by its certificate. `make seq
 make seq-etsi014-tls
 ```
 
-Sequences always run in **debug mode**: `DEBUG=true` makes every KMS log each request and response in full, key material included, together with the TLS version, suite and group of each request; behind Caddy, `CADDY_LOG_LEVEL=DEBUG` makes every Caddy log TLS handshakes and proxied requests. Each run gets new link seeds, so keys from an earlier run are never valid.
+Sequences always run in **debug mode**: `DEBUG=true` makes every KMS log each request and response in full, key material included, together with the TLS version, suite and group of each request; behind Caddy, `CADDY_LOG_LEVEL=DEBUG` makes every Caddy log TLS handshakes and proxied requests. Every run uses the built-in seed unless `KEY_SEED_AB`/`KEY_SEED_CD` are set; keys issued before a restart are gone, because a KME holds them in memory only.
 
 **Step 3: check the last line.** It names the result, the time and the log directory; the exit code is the test result too:
 
@@ -206,7 +206,7 @@ Read it with the drawing below: the push a → b over the QKD link (one-time pad
 
 ```bash
 DEBUG=true make up FRONT=tls   # pair (make up alone: plain HTTP, no TLS)
-DEBUG=true make up-etsi020         # two pairs
+DEBUG=true make up-etsi020 FRONT=tls   # two pairs
 ```
 
 **Step 2: a helper** that calls as one identity (works in bash and zsh):
@@ -234,7 +234,7 @@ kc client "https://127.0.0.1:8444/key?remoteSystemID=bob"
 kc client "https://127.0.0.1:8445/key/<keyId>?remoteSystemID=alice"
 ```
 
-**Step 5: across ETSI 020** (`make up-etsi020`). The same calls, other ports and peers:
+**Step 5: across ETSI 020** (`make up-etsi020 FRONT=tls`). The same calls, other ports and peers:
 
 ```bash
 kc client-sae-a https://127.0.0.1:8444/api/v1/keys/sae-d/enc_keys
@@ -305,7 +305,7 @@ act -j smoke --bind=false --network bridge      # as on a Gitea act_runner (job 
 
 | Symptom | Cause, fix |
 | --- | --- |
-| `port is already allocated` | another setup or program on 8444–8447 / 9445–9446: `make down`, or stop it |
+| `port is already allocated` | another setup or program on 8444–8451 / 9445–9446: `make down`, or stop it |
 | a sequence hangs ~30 s at the start, then many failures | a KMS (or Caddy) never came up: `docker ps -a`, then its `kms-*.log` (`[ERROR]` at start: certificate or `PSK_LISTEN` settings) or `caddy-*.log` |
 | `PSK_LISTEN: tlsx is not FIPS 140-3 capable` (or `TLS_IMPL=tlsx: …`) | a tlsx or psk cell with `FIPS=1`: drop `FIPS=1` there |
 | a psk cell: every case `HTTP 000` | no TLS-PSK answer: `pki/certs/psk.txt` missing the `skip-client` key (`go run ./cmd/qkdpki psk skip-client`), or an image without `TAGS=tlsx` (`kms-*.log`: `PSK_LISTEN: this build has no TLS-PSK`) |

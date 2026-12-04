@@ -1,0 +1,3 @@
+# Build context of Dockerfile.arnika: only its entrypoint (no certificates, keys or private files).
+*
+!docker/arnika.sh

@@ -1,0 +1,29 @@
+# Caddy for the ETSI GS QKD 020 setup (make up-etsi020 FRONT=caddy), after docker/compose.caddy.yaml
+# and docker/compose.etsi020.yaml: caddy-c/caddy-d serve the SAE ports :8446/:8447, caddy-b/caddy-c
+# also ETSI 020 on :9445/:9446 under the names kme-b/kme-c.
+
+x-caddy: &caddy
+  image: caddy:2.10-alpine
+
+services:
+  caddy-b:
+    environment: { INTEROP_PORT: "9445" }
+    ports: ["9445:9445"]
+  caddy-c:
+    <<: *caddy
+    depends_on: [kms-c]
+    environment: { CADDY_LOG_LEVEL: "${CADDY_LOG_LEVEL:-INFO}", KME_ID: kme-c, KMS_PORT: "8446", INTEROP_PORT: "9446", KMS_UPSTREAM: "kms-c:8080" }
+    ports: ["8446:8446", "9446:9446"]
+    networks: { default: { aliases: [kme-c] } }
+    volumes: [../caddy/Caddyfile.mtls:/etc/caddy/Caddyfile:ro, ../pki/certs:/pki:ro, caddy_data_c:/data]
+  caddy-d:
+    <<: *caddy
+    depends_on: [kms-d]
+    environment: { CADDY_LOG_LEVEL: "${CADDY_LOG_LEVEL:-INFO}", KME_ID: kme-d, KMS_PORT: "8447", KMS_UPSTREAM: "kms-d:8080" }
+    ports: ["8447:8447"]
+    networks: { default: { aliases: [kme-d] } }
+    volumes: [../caddy/Caddyfile.mtls:/etc/caddy/Caddyfile:ro, ../pki/certs:/pki:ro, caddy_data_d:/data]
+
+volumes:
+  caddy_data_c:
+  caddy_data_d:

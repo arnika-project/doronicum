@@ -1,0 +1,15 @@
+# Built-in TLS on the SAE ports of c and d (make up-etsi020 FRONT=tls|tlsx), after
+# docker/compose.tls.yaml, docker/compose.etsi020.yaml and docker/compose.interop.yaml:
+# kms-c :8446, kms-d :8447.
+
+x-tls: &tls
+  TLS_CA: /pki/ca.crt
+
+services:
+  kms-c:
+    environment: { <<: *tls, TLS_LISTEN: ":8446", TLS_CERT: /pki/server-kme-c.crt, TLS_KEY: /pki/server-kme-c.key }
+    ports: ["8446:8446"]
+  kms-d:
+    environment: { <<: *tls, TLS_LISTEN: ":8447", TLS_CERT: /pki/server-kme-d.crt, TLS_KEY: /pki/server-kme-d.key }
+    ports: ["8447:8447"]
+    networks: { default: { aliases: [kme-d] } }

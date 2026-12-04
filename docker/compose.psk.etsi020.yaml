@@ -1,0 +1,10 @@
+# TLS-PSK for SKIP on c and d (make up-etsi020 PSK=1), after docker/compose.psk.yaml and
+# docker/compose.etsi020.yaml: kms-c :8450, kms-d :8451, keys in pki/certs/psk.txt.
+
+services:
+  kms-c:
+    environment: { PSK_LISTEN: ":8450", PSK_FILE: /pki/psk.txt }
+    ports: ["8450:8450"]
+  kms-d:
+    environment: { PSK_LISTEN: ":8451", PSK_FILE: /pki/psk.txt }
+    ports: ["8451:8451"]

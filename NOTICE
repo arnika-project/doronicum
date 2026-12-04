@@ -1,0 +1,13 @@
+doronicum
+Copyright 2026 XBC-Digital GmbH
+
+doronicum is part of the Arnika Project (https://github.com/arnika-project).
+It was originally based on the KMS simulator in Arnika (Apache-2.0), since rewritten.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The XBC name, the XBC logo (docs/manual/xbc-logo.png) and the XBC corporate
+design of the PDF manuals (docs/manual/manual.css) are Copyright 2026
+XBC-Digital GmbH, all rights reserved. They are not licensed under the
+Apache License 2.0 and may be used, unmodified, only to build doronicum's
+own manuals.

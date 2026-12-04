@@ -1,0 +1,10 @@
+.DS_Store
+/build/*
+!/build/.archify/
+.vscode
+/pki/certs/*
+!/pki/certs/.gitkeep
+
+# archify receipts hold local absolute paths: only the candidate and the HTML are tracked
+/build/.archify/**/*.json
+!/build/.archify/**/candidate.json

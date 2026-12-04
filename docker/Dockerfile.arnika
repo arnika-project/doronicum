@@ -1,0 +1,13 @@
+# Arnika (github.com/arnika-project/arnika) release binary, the reference encryptor of make enc-*:
+# two Arnika nodes get their keys from their KMEs over ETSI 014 and set them as the WireGuard PSK.
+FROM alpine:latest
+
+RUN apk add --no-cache wireguard-tools iproute2 iputils curl
+
+ARG ARNIKA_VERSION
+ARG TARGETARCH
+RUN curl -fsSL "https://github.com/arnika-project/arnika/releases/download/${ARNIKA_VERSION}/arnika-${ARNIKA_VERSION}-linux-${TARGETARCH}.tar.gz" | \
+      tar -xzO "arnika-linux-${TARGETARCH}" > /usr/local/bin/arnika && chmod +x /usr/local/bin/arnika && arnika -version
+
+COPY docker/arnika.sh /usr/local/bin/arnika.sh
+CMD ["/usr/local/bin/arnika.sh"]

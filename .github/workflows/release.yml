@@ -1,0 +1,111 @@
+name: Manual release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (without leading v), e.g. 0.1.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  security-check:
+    name: Security & dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go version
+      - name: go.mod and go.sum are tidy
+        run: |
+          go mod tidy
+          if ! git diff --exit-code go.mod go.sum; then
+            echo "::error::go.mod or go.sum is not tidy: run 'go mod tidy' and commit the result"
+            exit 1
+          fi
+      - name: Verify dependency checksums
+        run: go mod verify
+      - name: govulncheck, both builds (crypto/tls only, and with tlsx)
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
+          govulncheck -tags tlsx ./...
+      - name: go vet, both builds
+        run: go vet ./... && go vet -tags tlsx ./...
+      - name: Tests, both builds and FIPS 140-3-only mode
+        run: |
+          go test -race ./...
+          go test -race -tags tlsx ./kms/front/
+          GODEBUG=fips140=only go test ./...
+
+  manuals:
+    name: PDF manuals
+    uses: ./.github/workflows/manuals.yml
+    with:
+      version: v${{ github.event.inputs.version }}
+
+  release:
+    name: Build & release
+    needs: [security-check, manuals]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.event.inputs.version }}
+      TAG: v${{ github.event.inputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Create and push tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists"
+            exit 1
+          fi
+          git tag "$TAG"
+          git push origin "$TAG"
+
+      # Linux, macOS and FreeBSD on amd64 and arm64, three static binaries each plus qkdpki (see make dist):
+      # doronicum (crypto/tls only), doronicum-tlsx (crypto/tls by default, plus tlsx: TLS-PSK,
+      # TLS_IMPL=tlsx), doronicum-fips (CMVP-certified Go Cryptographic Module v1.0.0, FIPS mode on)
+      - name: Build and package
+        run: make dist VERSION=$TAG
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: manuals
+          path: build/manuals
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.TAG }}
+          files: |
+            build/dist/*.tar.gz
+            build/dist/SHA256SUMS
+            build/manuals/*.pdf
+          body: |
+            Static binaries (CGO_ENABLED=0) for Linux, macOS and FreeBSD on amd64 and arm64, in three variants:
+
+            | Archive | TLS |
+            | --- | --- |
+            | `doronicum-${{ env.TAG }}-<os>-<arch>.tar.gz` | built-in TLS on Go's crypto/tls only |
+            | `doronicum-tlsx-${{ env.TAG }}-<os>-<arch>.tar.gz` | crypto/tls by default, plus tlsx: SKIP over TLS-PSK (`PSK_LISTEN`) and `TLS_IMPL=tlsx` |
+            | `doronicum-fips-${{ env.TAG }}-<os>-<arch>.tar.gz` | crypto/tls with the CMVP-certified Go Cryptographic Module v1.0.0, FIPS 140-3 mode on |
+            | `qkdpki-${{ env.TAG }}-<os>-<arch>.tar.gz` | the PKI tool: CA, KME and SAE certificates, CSRs, re-IP, rename, revocation, checks (`qkdpki help`) |
+
+            Manuals: `doronicum-manual-${{ env.TAG }}.pdf` (quick start, the native manual, protocol compliance) and `qkdpki-manual-${{ env.TAG }}.pdf` (the PKI tool).
+
+            Checksums: `SHA256SUMS` (`sha256sum -c SHA256SUMS`). Every dependency passed `go mod verify` and `govulncheck`.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

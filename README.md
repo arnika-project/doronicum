@@ -39,7 +39,7 @@ doronicum terminates TLS itself: [built-in TLS](#built-in-tls) (Go standard libr
 | `ci/` | test suites: doronicum's own (`test-etsi.sh`, `test-skip.sh`, `test-etsi020.sh`, `test-net.sh`, `test-psk.sh`), encryptors (`test-arnika.sh`); `lib.sh`, `http.sh` (transports), `wait.sh`, `report.sh` (run overview), `lab.sh` (CI: Docker-in-Docker lab) |
 | `docs/` | [QUICKSTART.md](docs/QUICKSTART.md): copy-and-paste start with default settings; [DORONICUM.md](docs/DORONICUM.md): running doronicum natively, from one process to two QKD networks; [TESTING.md](docs/TESTING.md): doronicum's own tests, step by step; [ENCRYPTORS.md](docs/ENCRYPTORS.md): testing an encryptor against doronicum; [QKDPKI.md](docs/QKDPKI.md): the PKI tool, every scenario; `img/`: the drawings (SVG); `manual/`: the PDF manual build ([build.py](docs/manual/build.py), stylesheet) |
 | `AGENTS.md` | the encryptor test cycle for AI agents: setups, configuration, commands, results, triage |
-| `protocols/` | the specifications doronicum implements |
+| `protocols/` | the SKIP draft doronicum implements; the ETSI specifications are free from etsi.org, not redistributable: [GS QKD 014 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/014/01.01.01_60/gs_qkd014v010101p.pdf), [GS QKD 020 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/020/01.01.01_60/gs_qkd020v010101p.pdf) |
 | `build/.archify/` | the KME architecture diagram (standalone HTML, with its source `candidate.json`) |
 | `LICENSE`, `NOTICE`, `CITATION.cff` | Apache-2.0, the attribution redistributions keep, how to cite doronicum |
 
@@ -495,7 +495,7 @@ A 400 or 401 leaves no association with the keys (§4.2). `extension_optional` i
 
 ## Protocol compliance
 
-Checked clause by clause against [protocols/ETSI-014.pdf](protocols/ETSI-014.pdf), [protocols/ETSI-020.pdf](protocols/ETSI-020.pdf) and [protocols/draft-singh-skip-00.txt](protocols/draft-singh-skip-00.txt); every point below has a case in `ci/test-etsi.sh`, `ci/test-skip.sh`, `ci/test-etsi020.sh` or a Go test.
+Checked clause by clause against [ETSI GS QKD 014 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/014/01.01.01_60/gs_qkd014v010101p.pdf), [ETSI GS QKD 020 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/020/01.01.01_60/gs_qkd020v010101p.pdf) and [protocols/draft-singh-skip-00.txt](protocols/draft-singh-skip-00.txt); every point below has a case in `ci/test-etsi.sh`, `ci/test-skip.sh`, `ci/test-etsi020.sh` or a Go test.
 
 | Requirement | Status |
 | --- | --- |

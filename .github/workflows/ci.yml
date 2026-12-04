@@ -102,6 +102,14 @@ jobs:
       - name: Keep the sequence logs (build/logs)
         if: always()
         run: ci/lab.sh logs
+      - name: Test reports on the run's summary page
+        if: always()
+        run: | # the overview tables only: every test is in the artifact (a summary holds 1 MB)
+          shopt -s nullglob
+          for f in build/logs/*/report.md; do
+            [[ "$f" == build/logs/latest/* ]] || sed '/^# Every test/,$d' "$f"
+          done >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          echo 'Every test, tests.log and the container logs per cell: artifact **kms-logs**' >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
       - if: always() && !env.ACT # act: --bind, ci/lab.sh logs already put them in the working tree
         uses: actions/upload-artifact@v4
         with:

@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>doronicum: QKD KMS simulator</title>
 <meta name="description" content="doronicum simulates a QKD key management system: ETSI GS QKD 014, SKIP and ETSI GS QKD 020, so encryptors can be tested without QKD hardware.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="img/DORONICUM-logo_1024_fl.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="doronicum: QKD KMS simulator">
+<meta property="og:description" content="ETSI GS QKD 014, SKIP and ETSI GS QKD 020: test encryptors without QKD hardware.">
+<meta property="og:image" content="https://arnika-project.github.io/doronicum/social-preview.png">
+<meta property="og:url" content="https://arnika-project.github.io/doronicum/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --bg: #fbfaf6; --surface: #ffffff; --text: #1d2420; --muted: #5b655f; --line: #e3e1d8;
@@ -24,7 +31,9 @@
   code { background: var(--code); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
   header { display: flex; gap: 28px; align-items: center; padding-block: 56px 32px; flex-wrap: wrap; }
   header img { width: 132px; height: 132px; }
-  header h1 { font-size: 2.6rem; margin: 0; letter-spacing: -.02em; }
+  /* Shrikhand (SIL OFL 1.1, fonts/OFL.txt): titles only, as in Arnika; self-hosted, no Google request */
+  @font-face { font-family: "Shrikhand"; font-weight: 400; font-display: swap; src: url("fonts/Shrikhand-Regular.woff") format("woff"); }
+  header h1 { font: 400 3rem/1.1 "Shrikhand", "Cooper Black", Georgia, serif; margin: 0; }
   header p { margin: 8px 0 0; max-width: 62ch; color: var(--muted); font-size: 1.1rem; }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
   .cta a { text-decoration: none; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);

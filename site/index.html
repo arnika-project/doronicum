@@ -31,7 +31,9 @@
   code { background: var(--code); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
   header { display: flex; gap: 28px; align-items: center; padding-block: 56px 32px; flex-wrap: wrap; }
   header img { width: 132px; height: 132px; }
-  header h1 { font-size: 2.6rem; margin: 0; letter-spacing: -.02em; }
+  /* Shrikhand (SIL OFL 1.1, fonts/OFL.txt): titles only, as in Arnika; self-hosted, no Google request */
+  @font-face { font-family: "Shrikhand"; font-weight: 400; font-display: swap; src: url("fonts/Shrikhand-Regular.woff") format("woff"); }
+  header h1 { font: 400 3rem/1.1 "Shrikhand", "Cooper Black", Georgia, serif; margin: 0; }
   header p { margin: 8px 0 0; max-width: 62ch; color: var(--muted); font-size: 1.1rem; }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
   .cta a { text-decoration: none; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);

@@ -1,0 +1,42 @@
+name: Pages
+
+# The website: site/ plus the Archify diagrams (build/.archify) and the drawings (docs/img).
+# GitHub Free serves Pages from public repositories only, so the job is skipped while the
+# repository is private. Once public: Settings → Pages → Source: GitHub Actions, then run this.
+on:
+  push:
+    branches: [main]
+    paths: [site/**, build/.archify/**, docs/img/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/diagrams _site/img
+          cp -R site/. _site/
+          cp build/.archify/*/*.html _site/diagrams/
+          cp docs/img/*.svg _site/img/
+          ls -R _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -40,7 +40,8 @@ doronicum terminates TLS itself: [built-in TLS](#built-in-tls) (Go standard libr
 | `docs/` | [QUICKSTART.md](docs/QUICKSTART.md): copy-and-paste start with default settings; [DORONICUM.md](docs/DORONICUM.md): running doronicum natively, from one process to two QKD networks; [TESTING.md](docs/TESTING.md): doronicum's own tests, step by step; [ENCRYPTORS.md](docs/ENCRYPTORS.md): testing an encryptor against doronicum; [QKDPKI.md](docs/QKDPKI.md): the PKI tool, every scenario; `img/`: the drawings (SVG); `manual/`: the PDF manual build ([build.py](docs/manual/build.py), stylesheet) |
 | `AGENTS.md` | the encryptor test cycle for AI agents: setups, configuration, commands, results, triage |
 | `protocols/` | the SKIP draft doronicum implements; the ETSI specifications are free from etsi.org, not redistributable: [GS QKD 014 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/014/01.01.01_60/gs_qkd014v010101p.pdf), [GS QKD 020 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/020/01.01.01_60/gs_qkd020v010101p.pdf) |
-| `build/.archify/` | the KME architecture diagram (standalone HTML, with its source `candidate.json`) |
+| `build/.archify/` | the Archify diagrams (standalone HTML, each with its source `candidate.json`, linked to the source lines): one KME handing out a key (architecture), one key across two QKD networks (sequence) |
+| `site/` | the website (GitHub Pages, `.github/workflows/pages.yml`): `index.html`, published with the Archify diagrams and `docs/img` |
 | `LICENSE`, `NOTICE`, `CITATION.cff` | Apache-2.0, the attribution redistributions keep, how to cite doronicum |
 
 ---

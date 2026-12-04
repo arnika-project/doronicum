@@ -1,6 +1,6 @@
 module github.com/arnika-project/doronicum
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/cB-Sigma/tlsx v0.6.0
@@ -9,6 +9,6 @@ require (
 )
 
 require (
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 )

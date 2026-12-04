@@ -1,5 +1,5 @@
 # doronicum KMS simulator. Build context: repository root (see docker/compose.yaml).
-FROM golang:1.27.3-alpine AS builder
+FROM golang:1.27.4-alpine AS builder
 
 WORKDIR /build
 

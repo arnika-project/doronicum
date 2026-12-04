@@ -151,7 +151,7 @@ down:
 	$(DC) down --remove-orphans
 
 # The PKI comes from qkdpki (cmd/qkdpki): with Go if installed, else in the Go build image.
-GO_IMAGE = $(shell sed -n 's/^FROM \(golang:[^ ]*\).*/\1/p' docker/Dockerfile)
+GO_IMAGE = $(shell sed -n 's/^FROM .*\(golang:[^ ]*\).*/\1/p' docker/Dockerfile)
 QKDPKI = $(if $(shell command -v $(GO) 2>/dev/null),$(GO) run ./cmd/qkdpki,docker run --rm --network host -e HTTP_PROXY -e HTTPS_PROXY -e NO_PROXY -e GOPROXY -u $$(id -u):$$(id -g) \
 	-e HOME=/tmp -e GOCACHE=/tmp/go-cache -e GOPATH=/tmp/go -v "$(CURDIR)":/src -w /src $(GO_IMAGE) go run ./cmd/qkdpki)
 

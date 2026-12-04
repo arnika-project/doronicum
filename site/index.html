@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>doronicum: QKD KMS simulator</title>
+<meta name="description" content="doronicum simulates a QKD key management system: ETSI GS QKD 014, SKIP and ETSI GS QKD 020, so encryptors can be tested without QKD hardware.">
+<link rel="icon" href="img/DORONICUM-logo_1024_fl.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #fbfaf6; --surface: #ffffff; --text: #1d2420; --muted: #5b655f; --line: #e3e1d8;
+    --accent: #e0a100; --accent-ink: #7a5600; --leaf: #2f6b3f; --code: #f1efe7;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141815; --surface: #1c211d; --text: #e9ece8; --muted: #a3aca5; --line: #2c332e;
+            --accent: #f2b705; --accent-ink: #f6cf5a; --leaf: #7cc490; --code: #232a25; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main, header, footer { max-width: 1080px; margin: 0 auto; padding-inline: 20px; }
+  a { color: var(--leaf); }
+  code { background: var(--code); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+  header { display: flex; gap: 28px; align-items: center; padding-block: 56px 32px; flex-wrap: wrap; }
+  header img { width: 132px; height: 132px; }
+  header h1 { font-size: 2.6rem; margin: 0; letter-spacing: -.02em; }
+  header p { margin: 8px 0 0; max-width: 62ch; color: var(--muted); font-size: 1.1rem; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+  .cta a { text-decoration: none; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);
+           color: var(--text); background: var(--surface); font-weight: 600; }
+  .cta a.primary { background: var(--accent); border-color: var(--accent); color: #1d1a10; }
+  section { padding-block: 28px; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.5rem; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+          display: flex; flex-direction: column; gap: 8px; }
+  .card h3 { margin: 0; font-size: 1.1rem; }
+  .card p { margin: 0; color: var(--muted); }
+  .card .tag { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-ink); }
+  .card a.go { margin-top: auto; font-weight: 600; }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+  .figs { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+  @media (max-width: 520px) { .figs { grid-template-columns: 1fr; } header h1 { font-size: 2rem; } }
+  pre { background: var(--code); border-radius: 8px; padding: 14px; overflow-x: auto; margin: 0; font-size: .9rem; }
+  footer { padding-block: 32px 48px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <img src="img/DORONICUM-logo_1024_fl.svg" alt="doronicum logo: a yellow doronicum flower">
+  <div>
+    <h1>doronicum</h1>
+    <p>A QKD KMS simulator. It serves keys over <strong>ETSI GS QKD 014</strong> and <strong>SKIP</strong>, and passes them between QKD networks with <strong>ETSI GS QKD 020</strong>, so encryptors, firewalls, routers and switches can be tested without QKD hardware. Not a production KMS: keys are pseudo-random and held in memory.</p>
+    <div class="cta">
+      <a class="primary" href="https://github.com/arnika-project/doronicum">Source on GitHub</a>
+      <a href="https://github.com/arnika-project/doronicum/blob/main/docs/QUICKSTART.md">Quick start</a>
+      <a href="https://github.com/arnika-project/doronicum/blob/main/docs/ENCRYPTORS.md">Test your encryptor</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Interactive diagrams</h2>
+    <p class="lead">Drawn from the source code with Archify: every box links to the lines it stands for. Zoom, trace a route, or switch between light and dark.</p>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Architecture</span>
+        <h3>One KME handing out a key</h3>
+        <p>From <code>qkdpki</code> and the TLS front ends through ETSI 014 and SKIP to the KME core, its key backend, the linked KME and the ETSI 020 server.</p>
+        <a class="go" href="diagrams/doronicum-kme.html">Open the diagram →</a>
+      </div>
+      <div class="card">
+        <span class="tag">Sequence</span>
+        <h3>One key across two QKD networks</h3>
+        <p>Encryptor A asks kme-a for a key for Encryptor D: over the QKD link to kme-b, with ETSI 020 to kme-c, over the next link to kme-d, and only then back to A.</p>
+        <a class="go" href="diagrams/doronicum-etsi020-key.html">Open the diagram →</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Try it</h2>
+    <p class="lead">Two KMEs with mutual TLS in Docker, then a key from each side. Details in the <a href="https://github.com/arnika-project/doronicum/blob/main/docs/QUICKSTART.md">quick start</a>.</p>
+<pre><code>make pki                     # CA, server and client certificates
+make up FRONT=tls            # kme-a on :8444, kme-b on :8445
+make seq-etsi014-tls         # doronicum's own ETSI 014 tests
+make enc-all                 # Arnika as the reference encryptor</code></pre>
+  </section>
+
+  <section>
+    <h2>At a glance</h2>
+    <div class="figs">
+      <figure><img src="img/overview.svg" alt="Key consumers connect to doronicum with built-in TLS; doronicum serves ETSI 014, SKIP and ETSI 020 to peer and interworking KMEs" loading="lazy"><figcaption>Key consumers, doronicum, and the protocols between them.</figcaption></figure>
+      <figure><img src="img/key-flow-a-d.svg" alt="A key from kme-a to kme-d across the interworking node" loading="lazy"><figcaption>A key from network 1 to network 2.</figcaption></figure>
+      <figure><img src="img/encryptor-cycle.svg" alt="The encryptor test cycle: scenario, certificates, start, self-check, configure, observe, judge" loading="lazy"><figcaption>The encryptor test cycle.</figcaption></figure>
+      <figure><img src="img/pki-lifecycle.svg" alt="The PKI lifecycle with qkdpki: setup, issue, renew, revoke" loading="lazy"><figcaption>Certificates with <code>qkdpki</code>.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Documentation</h2>
+    <div class="grid">
+      <div class="card"><h3>README</h3><p>Configuration, protocol compliance, built-in TLS, ETSI 020.</p><a class="go" href="https://github.com/arnika-project/doronicum#readme">Read →</a></div>
+      <div class="card"><h3>Running natively</h3><p>From one process to two QKD networks, without Docker.</p><a class="go" href="https://github.com/arnika-project/doronicum/blob/main/docs/DORONICUM.md">Read →</a></div>
+      <div class="card"><h3>Testing</h3><p>doronicum's own test sequences, step by step.</p><a class="go" href="https://github.com/arnika-project/doronicum/blob/main/docs/TESTING.md">Read →</a></div>
+      <div class="card"><h3>qkdpki</h3><p>The PKI tool: every certificate scenario.</p><a class="go" href="https://github.com/arnika-project/doronicum/blob/main/docs/QKDPKI.md">Read →</a></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Specifications</h2>
+    <p class="lead">doronicum enforces every <em>shall</em> it implements.</p>
+    <ul>
+      <li><a href="https://www.etsi.org/deliver/etsi_gs/QKD/001_099/014/01.01.01_60/gs_qkd014v010101p.pdf">ETSI GS QKD 014 V1.1.1</a>: SAE to KME, REST key delivery</li>
+      <li><a href="https://www.etsi.org/deliver/etsi_gs/QKD/001_099/020/01.01.01_60/gs_qkd020v010101p.pdf">ETSI GS QKD 020 V1.1.1</a>: KME to KME between QKD networks</li>
+      <li><a href="https://github.com/arnika-project/doronicum/blob/main/protocols/draft-singh-skip-00.txt">SKIP, draft-singh-skip-00</a>: encryptor to key provider</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  doronicum is licensed under the <a href="https://github.com/arnika-project/doronicum/blob/main/LICENSE">Apache License 2.0</a>. A sibling of <a href="https://github.com/arnika-project/arnika">Arnika</a>.
+  Commercial support: <a href="https://xbc-digital.com/quantum-communication">XBC Digital GmbH</a>, quantum@xbc-digital.com.
+</footer>
+</body>
+</html>

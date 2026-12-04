@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "doronicum: one key across two QKD networks (ETSI 014 + ETSI 020)",
+    "output": "build/.archify/sequence-doronicum-etsi020-key-20261204-225753/doronicum-etsi020-key.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/arnika-project/doronicum.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "0e6d1f83a868d6f93949d21d375bdc71d6aeb2ef"
+    },
+    "legend": {
+      "entries": {
+        "dashed": {
+          "label": "asynchronous"
+        },
+        "default": {
+          "label": "QKD link (vendor-internal)"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "sae-a",
+      "type": "external",
+      "label": "Encryptor A",
+      "sublabel": "SAE sae-a",
+      "sources": [
+        {
+          "path": "docker/compose.arnika.yaml",
+          "line": 48,
+          "end_line": 49,
+          "label": "KMS_URL, client cert"
+        }
+      ]
+    },
+    {
+      "id": "kme-a",
+      "type": "backend",
+      "label": "kme-a",
+      "sublabel": "QKD network 1",
+      "sources": [
+        {
+          "path": "kms/etsi/etsi.go",
+          "line": 131,
+          "end_line": 178,
+          "label": "encKeys"
+        },
+        {
+          "path": "kms/kme.go",
+          "line": 107,
+          "end_line": 133,
+          "label": "Issue"
+        },
+        {
+          "path": "kms/kme.go",
+          "line": 336,
+          "end_line": 344,
+          "label": "push"
+        }
+      ]
+    },
+    {
+      "id": "kme-b",
+      "type": "backend",
+      "label": "kme-b",
+      "sublabel": "interworking node",
+      "sources": [
+        {
+          "path": "kms/kme.go",
+          "line": 374,
+          "end_line": 395,
+          "label": "LinkKeys"
+        },
+        {
+          "path": "kms/kme.go",
+          "line": 137,
+          "end_line": 173,
+          "label": "Deliver"
+        },
+        {
+          "path": "kms/etsi020/etsi020.go",
+          "line": 324,
+          "end_line": 346,
+          "label": "ExtKeys"
+        }
+      ]
+    },
+    {
+      "id": "kme-c",
+      "type": "backend",
+      "label": "kme-c",
+      "sublabel": "interworking node",
+      "sources": [
+        {
+          "path": "kms/etsi020/etsi020.go",
+          "line": 152,
+          "end_line": 214,
+          "label": "extKeys"
+        },
+        {
+          "path": "kms/etsi020/etsi020.go",
+          "line": 217,
+          "end_line": 223,
+          "label": "deliver"
+        }
+      ]
+    },
+    {
+      "id": "kme-d",
+      "type": "backend",
+      "label": "kme-d",
+      "sublabel": "QKD network 2",
+      "sources": [
+        {
+          "path": "kms/kme.go",
+          "line": 137,
+          "end_line": 173,
+          "label": "Deliver: store"
+        },
+        {
+          "path": "kms/etsi/etsi.go",
+          "line": 184,
+          "end_line": 229,
+          "label": "decKeys"
+        },
+        {
+          "path": "kms/kme.go",
+          "line": 196,
+          "end_line": 224,
+          "label": "Fetch"
+        }
+      ]
+    },
+    {
+      "id": "sae-d",
+      "type": "external",
+      "label": "Encryptor D",
+      "sublabel": "SAE sae-d",
+      "sources": [
+        {
+          "path": "docker/compose.arnika.yaml",
+          "line": 61,
+          "end_line": 62,
+          "label": "KMS_URL, client cert"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 235,
+      "to": 630,
+      "label": "Handover"
+    },
+    {
+      "from": 645,
+      "to": 760,
+      "label": "Delivery at kme-d"
+    }
+  ],
+  "messages": [
+    {
+      "id": "enc",
+      "from": "sae-a",
+      "to": "kme-a",
+      "y": 175,
+      "label": "GET enc_keys (peer sae-d)",
+      "variant": "emphasis",
+      "note": "mutual TLS: the certificate CN is the SAE ID"
+    },
+    {
+      "id": "link-ab",
+      "from": "kme-a",
+      "to": "kme-b",
+      "y": 250,
+      "label": "POST /link/v1/keys",
+      "variant": "default",
+      "note": "a fresh random key, one-time padded with the a = b link key"
+    },
+    {
+      "id": "ext",
+      "from": "kme-b",
+      "to": "kme-c",
+      "y": 310,
+      "label": "POST /kmapi/v1/ext_keys",
+      "variant": "security",
+      "note": "ETSI GS QKD 020 over mutual TLS 1.3, with ack_callback_url"
+    },
+    {
+      "id": "accepted",
+      "from": "kme-c",
+      "to": "kme-b",
+      "y": 380,
+      "label": "202 Accepted",
+      "variant": "return"
+    },
+    {
+      "id": "link-cd",
+      "from": "kme-c",
+      "to": "kme-d",
+      "y": 415,
+      "label": "POST /link/v1/keys",
+      "variant": "default",
+      "note": "padded with the c = d link key; kme-d stores the key"
+    },
+    {
+      "id": "stored",
+      "from": "kme-d",
+      "to": "kme-c",
+      "y": 470,
+      "label": "200 delivered",
+      "variant": "return"
+    },
+    {
+      "id": "ack",
+      "from": "kme-c",
+      "to": "kme-b",
+      "y": 505,
+      "label": "POST ext_keys/ack: relayed",
+      "variant": "dashed",
+      "note": "kme-b waits up to 5 s, else it voids the keys"
+    },
+    {
+      "id": "linked",
+      "from": "kme-b",
+      "to": "kme-a",
+      "y": 560,
+      "label": "200 delivered",
+      "variant": "return"
+    },
+    {
+      "id": "enc-ok",
+      "from": "kme-a",
+      "to": "sae-a",
+      "y": 595,
+      "label": "200 key + key_ID",
+      "variant": "return",
+      "note": "only after the handover is acknowledged (ETSI 020 4.2)"
+    },
+    {
+      "id": "key-id",
+      "from": "sae-a",
+      "to": "sae-d",
+      "y": 660,
+      "label": "key_ID over the encryptors' own protocol",
+      "variant": "dashed"
+    },
+    {
+      "id": "dec",
+      "from": "sae-d",
+      "to": "kme-d",
+      "y": 695,
+      "label": "GET dec_keys?key_ID (master sae-a)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dec-ok",
+      "from": "kme-d",
+      "to": "sae-d",
+      "y": 730,
+      "label": "200 the same key",
+      "variant": "return",
+      "note": "handed out once, then claimed"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "sae-a",
+      "from": 170,
+      "to": 665,
+      "type": "external"
+    },
+    {
+      "participant": "kme-a",
+      "from": 175,
+      "to": 600,
+      "type": "backend"
+    },
+    {
+      "participant": "kme-b",
+      "from": 250,
+      "to": 565,
+      "type": "backend"
+    },
+    {
+      "participant": "kme-c",
+      "from": 310,
+      "to": 510,
+      "type": "backend"
+    },
+    {
+      "participant": "kme-d",
+      "from": 415,
+      "to": 475,
+      "type": "backend"
+    },
+    {
+      "participant": "kme-d",
+      "from": 695,
+      "to": 735,
+      "type": "backend"
+    },
+    {
+      "participant": "sae-d",
+      "from": 660,
+      "to": 735,
+      "type": "external"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Within one QKD link nothing is sent",
+      "items": [
+        "kme-a and kme-b derive the same key from the shared seed",
+        "A key only travels when its SAE sits behind another link"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "When the handover fails",
+      "items": [
+        "kme-a answers enc_keys with 503 and hands out no key",
+        "Keys already passed on are voided (ext_keys/void, /link/v1/void)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Try it",
+      "items": [
+        "make up-etsi020 FRONT=tls starts kme-a to kme-d",
+        "make trace KEY=<key ID> shows this path in the logs"
+      ]
+    }
+  ]
+}

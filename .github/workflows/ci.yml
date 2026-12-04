@@ -85,7 +85,7 @@ jobs:
       - name: "Reject clients without a certificate (last setup: Arnika across ETSI 020, Caddy)"
         run: ci/lab.sh '! curl -sf --cacert pki/certs/ca.crt https://127.0.0.1:8444/capabilities'
       - name: Log names the client certificate
-        run: ci/lab.sh "docker logs doronicum-kms-a-1 2>&1 | grep -q 'CN=sae-a'"
+        run: ci/lab.sh "docker logs doronicum-kms-a-1 2>&1 | grep 'CN=sae-a' >/dev/null" # not -q: pipefail would fail on SIGPIPE (141)
       - name: "doronicum's own tests, FIPS 140-3 build (GOFIPS140=v1.0.0, no tlsx or psk cells)"
         run: ci/lab.sh make seq-all FIPS=1
       - name: "Encryptor tests, FIPS 140-3 build"

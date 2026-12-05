@@ -138,6 +138,8 @@ How one key gets from sae-a to sae-d: [Topologies](#topologies).
 
 `make down` stops everything; each `make up…` replaces the setup running before. The pair is `docker/compose.yaml` (plain HTTP); a front end adds `docker/compose.tls.yaml` or `docker/compose.caddy.yaml`, TLS-PSK `docker/compose.psk.yaml`; ETSI 020 adds `docker/compose.etsi020.yaml`, the link `docker/compose.interop.yaml` (Caddy: `docker/compose.caddy.etsi020.yaml`) and the SAE ports of c, d (`docker/compose.tls.etsi020.yaml`, `docker/compose.psk.etsi020.yaml`); the comments in `docker/compose.yaml` list them, `make -n up…` prints the command. `FIPS=1` builds the image with the FIPS 140-3 module.
 
+**Release image:** every release also publishes `ghcr.io/arnika-project/doronicum:<version>` (and `:latest`) for linux/amd64 and linux/arm64. It is built with `TAGS=tlsx` and holds `doronicum` and `qkdpki` in `/usr/local/bin`. Configure it with the [environment](#configuration), for example `docker run --rm -p 8080:8080 ghcr.io/arnika-project/doronicum:<version>`, or as the image of a test container.
+
 **Without Docker:** [Quick Start](#quick-start) and [docs/DORONICUM.md](docs/DORONICUM.md). `make test-single` tests a native single process (`./build/doronicum` on `:8080`), what arnika's CI uses.
 
 ## Certificates

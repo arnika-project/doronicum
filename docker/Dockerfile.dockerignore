@@ -5,3 +5,4 @@
 !go.sum
 !*.go
 !kms
+!cmd

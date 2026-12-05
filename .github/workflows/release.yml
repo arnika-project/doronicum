@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  packages: write # the container image on ghcr.io
 
 jobs:
   security-check:
@@ -109,3 +110,30 @@ jobs:
             Checksums: `SHA256SUMS` (`sha256sum -c SHA256SUMS`). Every dependency passed `go mod verify` and `govulncheck`.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ghcr.io/<owner>/doronicum:<version> and :latest, linux/amd64 + linux/arm64, with tlsx
+      # (crypto/tls by default; TLS-PSK and TLS_IMPL=tlsx on demand) and qkdpki in /usr/local/bin
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            VERSION=${{ env.TAG }}
+            TAGS=tlsx
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ env.VERSION }}
+            ghcr.io/${{ github.repository }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ env.TAG }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=Apache-2.0
+          push: true

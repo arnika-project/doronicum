@@ -1,0 +1,5 @@
+# Archify output: self-contained viewers (about 1 MB each, the runtime inlined). Generated from
+# candidate.json, so GitHub leaves them out of the language statistics and collapses their diffs.
+build/.archify/**/*.html linguist-generated
+# The GitHub Pages landing page is documentation, not code.
+site/** linguist-documentation

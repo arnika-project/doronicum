@@ -27,6 +27,16 @@ sudo install doronicum-$P /usr/local/bin/doronicum
 sudo install qkdpki-$P /usr/local/bin/qkdpki
 ```
 
+Or, with Docker, use the public container image instead (linux/amd64 and linux/arm64; both tools inside, `:latest` or a version such as `:0.9.1`):
+
+```bash
+docker pull ghcr.io/arnika-project/doronicum:latest
+alias doronicum='docker run --rm -it --network host -v "$PWD/pki:/pki" -w / -e NODE -e TLS_LISTEN ghcr.io/arnika-project/doronicum:latest doronicum'
+alias qkdpki='docker run --rm -it --network host -u "$(id -u):$(id -g)" -v "$PWD/pki:/pki" -w / ghcr.io/arnika-project/doronicum:latest qkdpki'
+```
+
+The aliases keep every command below unchanged: `pki/` in the current directory holds the certificates, `--network host` lets the processes reach each other on `127.0.0.1` (Linux; on macOS and Windows publish the ports with `-p` instead).
+
 ## 2. Certificates
 
 Everything lives in one working directory. Open three terminals and run this in each:
@@ -147,6 +157,7 @@ Terminal 1:
 
 ```bash
 doronicum
+# or, with Docker: docker run --rm -p 8080:8080 ghcr.io/arnika-project/doronicum:latest
 ```
 
 Terminal 3: an ETSI GS QKD 014 key for CONSA, then the same key for CONSB; a SKIP key for Alice, then the same key for Bob:

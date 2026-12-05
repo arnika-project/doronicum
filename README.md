@@ -20,7 +20,12 @@ doronicum terminates TLS itself: [built-in TLS](#built-in-tls) (Go standard libr
 > [!NOTE]
 > **Doronicum** (leopard’s bane, Gämswurz) is an **Arnika** look-alike from the Austrian Alps: it looks like Arnika but isn’t, just like the simulator looks like a QKD device to Arnika but isn’t one.
 
----
+
+## Contact
+
+If you want to contact us, feel free to join the public **Matrix** room `#arnika:matrix.org` ([https://matrix.to/#/#arnika:matrix.org](https://matrix.to/#/#arnika:matrix.org)) or `arnika` channel on **IRC** `irc.oftc.net` or send us an email at <arnika@unbox.at> .
+
+
 
 ## Layout
 
@@ -138,7 +143,15 @@ How one key gets from sae-a to sae-d: [Topologies](#topologies).
 
 `make down` stops everything; each `make up…` replaces the setup running before. The pair is `docker/compose.yaml` (plain HTTP); a front end adds `docker/compose.tls.yaml` or `docker/compose.caddy.yaml`, TLS-PSK `docker/compose.psk.yaml`; ETSI 020 adds `docker/compose.etsi020.yaml`, the link `docker/compose.interop.yaml` (Caddy: `docker/compose.caddy.etsi020.yaml`) and the SAE ports of c, d (`docker/compose.tls.etsi020.yaml`, `docker/compose.psk.etsi020.yaml`); the comments in `docker/compose.yaml` list them, `make -n up…` prints the command. `FIPS=1` builds the image with the FIPS 140-3 module.
 
-**Release image:** every release also publishes `ghcr.io/arnika-project/doronicum:<version>` (and `:latest`) for linux/amd64 and linux/arm64. It is built with `TAGS=tlsx` and holds `doronicum` and `qkdpki` in `/usr/local/bin`. Configure it with the [environment](#configuration), for example `docker run --rm -p 8080:8080 ghcr.io/arnika-project/doronicum:<version>`, or as the image of a test container.
+**Ready-made image:** [`ghcr.io/arnika-project/doronicum`](https://github.com/arnika-project/doronicum/pkgs/container/doronicum) is public, no login needed. Every release pushes `:<version>` (for example `:0.9.1`) and `:latest`, for linux/amd64 and linux/arm64, built with `TAGS=tlsx` and holding `doronicum` and `qkdpki` in `/usr/local/bin`. Settings are the [environment variables](#configuration); pin a version in CI (and let Dependabot bump it) rather than `:latest`.
+
+```bash
+docker pull ghcr.io/arnika-project/doronicum:latest
+docker run --rm -p 8080:8080 ghcr.io/arnika-project/doronicum:latest          # one process, both KMEs, plain HTTP
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD/pki:/pki" -w / ghcr.io/arnika-project/doronicum:latest qkdpki setup   # the PKI, without Go
+```
+
+The `make` setups below build their own image from the source instead, so they test the checkout.
 
 **Without Docker:** [Quick Start](#quick-start) and [docs/DORONICUM.md](docs/DORONICUM.md). `make test-single` tests a native single process (`./build/doronicum` on `:8080`), what arnika's CI uses.
 

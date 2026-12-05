@@ -94,8 +94,10 @@
 
   <section>
     <h2>Try it</h2>
-    <p class="lead">Two KMEs with mutual TLS in Docker, then a key from each side. Details in the <a href="https://github.com/arnika-project/doronicum/blob/main/docs/QUICKSTART.md">quick start</a>.</p>
-<pre><code>make pki                     # CA, server and client certificates
+    <p class="lead">The public image <code>ghcr.io/arnika-project/doronicum</code> (<code>:latest</code> or a version, with <code>qkdpki</code> inside) needs no login; from the source, two KMEs with mutual TLS in Docker, then a key from each side. Details in the <a href="https://github.com/arnika-project/doronicum/blob/main/docs/QUICKSTART.md">quick start</a>.</p>
+<pre><code>docker run --rm -p 8080:8080 ghcr.io/arnika-project/doronicum:latest   # one process, both KMEs, plain HTTP
+
+make pki                     # CA, server and client certificates
 make up FRONT=tls            # kme-a on :8444, kme-b on :8445
 make seq-etsi014-tls         # doronicum's own ETSI 014 tests
 make enc-all                 # Arnika as the reference encryptor</code></pre>

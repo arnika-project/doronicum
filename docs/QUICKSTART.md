@@ -27,6 +27,7 @@ sudo install doronicum-$P /usr/local/bin/doronicum
 sudo install qkdpki-$P /usr/local/bin/qkdpki
 ```
 
+<!-- docker:begin -->
 Or, with Docker, use the public container image instead (linux/amd64 and linux/arm64; both tools inside, `:latest` or a version such as `:0.9.1`):
 
 ```bash
@@ -36,6 +37,7 @@ alias qkdpki='docker run --rm -it --network host -u "$(id -u):$(id -g)" -v "$PWD
 ```
 
 The aliases keep every command below unchanged: `pki/` in the current directory holds the certificates, `--network host` lets the processes reach each other on `127.0.0.1` (Linux; on macOS and Windows publish the ports with `-p` instead).
+<!-- docker:end -->
 
 ## 2. Certificates
 

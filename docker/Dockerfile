@@ -1,6 +1,5 @@
 # doronicum KMS simulator. Build context: repository root (see docker/compose.yaml).
-# builds on the host's platform and cross-compiles to TARGETOS/TARGETARCH (multi-arch release image)
-FROM --platform=$BUILDPLATFORM golang:1.27.3-alpine AS builder
+FROM golang:1.27.4-alpine AS builder
 
 WORKDIR /build
 

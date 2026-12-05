@@ -59,7 +59,8 @@ func main() {
 	}
 	log.Printf("[CONF] ETSI /api/v1/keys/{SAE}/{enc_keys,dec_keys,status}; SKIP /capabilities /key /key/{keyId} /entropy")
 	log.Printf("[CONF] key size=%d bits (%d..%d), max keys per request=%d", kms.DefaultKeySize, kms.MinKeySize, kms.MaxKeySize, kms.MaxKeysPerRequest)
-	log.Printf("[CONF] frozen=%v (FREEZE=<SAE>,both,skip,interop,all: accept but never reply)", frozenList())
+	// "frozen SAE=none|CONSA|CONSA,CONSB": the line Arnika's e2e lab waits for (testcontainers wait.ForLog)
+	log.Printf("[CONF] frozen SAE=%s (FREEZE=<SAE>,both,skip,interop,all: accept but never reply)", frozenSummary())
 	log.Printf("[CONF] ETSI key ID prefix ffffffff-=%t (KEY_ID_PREFIX=false: plain random UUIDv4)", kms.KeyIDPrefix)
 	log.Printf("[CONF] debug logging=%t (DEBUG=true logs key material)", kms.Debug)
 	log.Printf("[CONF] tlsx support=%t (build tag tlsx: TLS-PSK, TLS_IMPL=tlsx)", front.TLSX)
@@ -255,6 +256,13 @@ func split(s string) []string {
 		}
 	}
 	return out
+}
+
+func frozenSummary() string {
+	if list := frozenList(); len(list) > 0 {
+		return strings.Join(list, ",")
+	}
+	return "none"
 }
 
 func frozenList() []string {

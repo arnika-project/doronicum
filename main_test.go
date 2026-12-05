@@ -16,7 +16,7 @@ import (
 
 func TestLoadConfigSingleNode(t *testing.T) {
 	for value, want := range map[string]string{
-		"":            "",
+		"":            "none", // Arnika's e2e lab waits for "frozen SAE=none"
 		"CONSA":       "CONSA",
 		" consb ":     "CONSB",
 		"both":        "CONSA,CONSB",
@@ -29,7 +29,7 @@ func TestLoadConfigSingleNode(t *testing.T) {
 		if _, _, err := loadConfig(); err != nil {
 			t.Fatalf("FREEZE=%q: %v", value, err)
 		}
-		if got := strings.Join(frozenList(), ","); got != want {
+		if got := frozenSummary(); got != want {
 			t.Fatalf("FREEZE=%q: want %q, got %q", value, want, got)
 		}
 	}

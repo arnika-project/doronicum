@@ -254,7 +254,7 @@ All three offer TLS 1.2 (ECDHE with AES-GCM or ChaCha20) and 1.3, key exchange X
 ### H. FIPS 140-3
 
 ```bash
-DEBUG=true make up FRONT=tls FIPS=1      # the CMVP-certified Go Cryptographic Module, FIPS mode on
+DEBUG=true make up FRONT=tls FIPS=1      # the CMVP-validated Go Cryptographic Module, FIPS mode on
 ```
 
 The start-up log says `[CONF] FIPS 140-3 mode=true`. TLS is limited to approved algorithms (AES-GCM; the ML-KEM groups, P-256, P-384, P-521; TLS 1.2 with Extended Master Secret), the shape a FIPS-mode encryptor expects. TLS-PSK and `FRONT=tlsx` refuse to start in FIPS mode.

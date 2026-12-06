@@ -8,7 +8,7 @@ GOLANGCI_LINT ?= golangci-lint
 # TAGS=tlsx: with tlsx (github.com/cB-Sigma/tlsx): TLS-PSK (PSK_LISTEN) and TLS_IMPL=tlsx; default
 # builds do not contain it.
 TAGS ?=
-# FIPS=1: built with the CMVP-certified Go Cryptographic Module v1.0.0, FIPS 140-3 mode on
+# FIPS=1: built with the CMVP-validated Go Cryptographic Module v1.0.0, FIPS 140-3 mode on
 # (GODEBUG=fips140=off turns it off at run time). tlsx (PSK=1, FRONT=tlsx) refuses to start then.
 FIPS ?=
 GOFIPS140 = $(if $(FIPS),v1.0.0,off)
@@ -73,7 +73,7 @@ qkdpki: # the PKI tool: build/qkdpki help
 # release workflow runs it):
 #   doronicum        crypto/tls only
 #   doronicum-tlsx   crypto/tls by default, plus tlsx (TLS-PSK, TLS_IMPL=tlsx)
-#   doronicum-fips   the CMVP-certified Go Cryptographic Module v1.0.0, FIPS 140-3 mode on
+#   doronicum-fips   the CMVP-validated Go Cryptographic Module v1.0.0, FIPS 140-3 mode on
 #   qkdpki           the PKI tool (cmd/qkdpki)
 # build/dist/<binary>-<version>-<os>-<arch>.tar.gz (binary, LICENSE, NOTICE, README.md) and SHA256SUMS.
 PLATFORMS ?= linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 freebsd/amd64 freebsd/arm64

@@ -78,7 +78,7 @@ jobs:
 
       # Linux, macOS and FreeBSD on amd64 and arm64, three static binaries each plus qkdpki (see make dist):
       # doronicum (crypto/tls only), doronicum-tlsx (crypto/tls by default, plus tlsx: TLS-PSK,
-      # TLS_IMPL=tlsx), doronicum-fips (CMVP-certified Go Cryptographic Module v1.0.0, FIPS mode on)
+      # TLS_IMPL=tlsx), doronicum-fips (CMVP-validated Go Cryptographic Module v1.0.0, FIPS mode on)
       - name: Build and package
         run: make dist VERSION=$TAG
 
@@ -102,7 +102,7 @@ jobs:
             | --- | --- |
             | `doronicum-${{ env.TAG }}-<os>-<arch>.tar.gz` | built-in TLS on Go's crypto/tls only |
             | `doronicum-tlsx-${{ env.TAG }}-<os>-<arch>.tar.gz` | crypto/tls by default, plus tlsx: SKIP over TLS-PSK (`PSK_LISTEN`) and `TLS_IMPL=tlsx` |
-            | `doronicum-fips-${{ env.TAG }}-<os>-<arch>.tar.gz` | crypto/tls with the CMVP-certified Go Cryptographic Module v1.0.0, FIPS 140-3 mode on |
+            | `doronicum-fips-${{ env.TAG }}-<os>-<arch>.tar.gz` | crypto/tls with the CMVP-validated Go Cryptographic Module v1.0.0, FIPS 140-3 mode on |
             | `qkdpki-${{ env.TAG }}-<os>-<arch>.tar.gz` | the PKI tool: CA, KME and SAE certificates, CSRs, re-IP, rename, revocation, checks (`qkdpki help`) |
 
             Manuals: `doronicum-manual-${{ env.TAG }}.pdf` (quick start, the native manual, protocol compliance) and `qkdpki-manual-${{ env.TAG }}.pdf` (the PKI tool).

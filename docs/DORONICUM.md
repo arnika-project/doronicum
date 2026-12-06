@@ -41,7 +41,7 @@ Every release carries static binaries for Linux, macOS and FreeBSD on amd64 and 
 | --- | --- | --- |
 | `doronicum-<version>-<os>-<arch>.tar.gz` | `doronicum-<os>-<arch>` | built-in TLS on Go's crypto/tls: ETSI 014 and SKIP over mutual TLS, ETSI 020 |
 | `doronicum-tlsx-<version>-<os>-<arch>.tar.gz` | `doronicum-tlsx-<os>-<arch>` | the same, plus tlsx: SKIP over TLS-PSK (`PSK_LISTEN`) and `TLS_IMPL=tlsx` |
-| `doronicum-fips-<version>-<os>-<arch>.tar.gz` | `doronicum-fips-<os>-<arch>` | the CMVP-certified Go Cryptographic Module v1.0.0, FIPS 140-3 mode on (§11) |
+| `doronicum-fips-<version>-<os>-<arch>.tar.gz` | `doronicum-fips-<os>-<arch>` | the CMVP-validated Go Cryptographic Module v1.0.0, FIPS 140-3 mode on (§11) |
 | `qkdpki-<version>-<os>-<arch>.tar.gz` | `qkdpki-<os>-<arch>` | the PKI tool ([QKDPKI.md](QKDPKI.md)) |
 
 ```bash
@@ -475,7 +475,7 @@ To test how an encryptor handles a KMS that fails, start a KME with `FREEZE`: it
 
 ## 11. FIPS 140-3
 
-All of doronicum's cryptography (TLS, HKDF, HMAC, random keys) comes from the Go standard library. The `doronicum-fips` binary is built with the CMVP-certified Go Cryptographic Module v1.0.0 and runs in FIPS 140-3 mode; any other build does too with `GODEBUG=fips140=on`. The log says which: `[CONF] FIPS 140-3 mode=true`.
+All of doronicum's cryptography (TLS, HKDF, HMAC, random keys) comes from the Go standard library. The `doronicum-fips` binary is built with the CMVP-validated Go Cryptographic Module v1.0.0 and runs in FIPS 140-3 mode; any other build does too with `GODEBUG=fips140=on`. The log says which: `[CONF] FIPS 140-3 mode=true`.
 
 In FIPS mode TLS uses only approved algorithms (AES-GCM; X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM1024, P-256, P-384, P-521; the Extended Master Secret in TLS 1.2), and TLS-PSK and `TLS_IMPL=tlsx` refuse to start. `doronicum-fips` cannot load ML-DSA certificates: the v1.0.0 module has no ML-DSA ([§13](#13-post-quantum-cryptography)). `qkdpki` is not a FIPS tool: its default `.p12` bundles use 3DES, which many encryptors still require; FIPS-mode encryptors take `.crt` with `.enc.key` instead ([QKDPKI.md §2](QKDPKI.md#2-what-encryptors-require)).
 

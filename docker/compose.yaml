@@ -31,7 +31,7 @@ x-kms: &kms
       GOPROXY: ${GOPROXY:-}
       VERSION: ${VERSION:-dev}
       TAGS: ${TAGS:-} # tlsx: with tlsx, for TLS-PSK (docker/compose.psk.yaml) and TLS_IMPL=tlsx
-      GOFIPS140: ${GOFIPS140:-off} # v1.0.0: the certified Go Cryptographic Module, FIPS mode on (make FIPS=1)
+      GOFIPS140: ${GOFIPS140:-off} # v1.0.0: the validated Go Cryptographic Module, FIPS mode on (make FIPS=1)
   image: doronicum:dev
 
 x-kms-env: &kms-env

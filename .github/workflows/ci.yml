@@ -42,7 +42,7 @@ jobs:
       - run: go test -v -race -tags tlsx ./kms/front/
       - name: FIPS 140-3 only (no algorithm outside the Go Cryptographic Module; TLS-PSK refuses to start)
         run: GODEBUG=fips140=only go test ./... && GODEBUG=fips140=only go test -tags tlsx ./kms/front/
-      - name: The CMVP-certified module v1.0.0 (make FIPS=1)
+      - name: The CMVP-validated module v1.0.0 (make FIPS=1)
         run: GOFIPS140=v1.0.0 go test ./...
 
   build:

@@ -249,10 +249,10 @@ The manuals leave out Docker and building from source: mark such parts of the do
 
 In the containers `FRONT=tls` (or `tlsx`) serves the SAE ports; `PSK=1` adds the TLS-PSK ports kms-a `:8448`, kms-b `:8449` (kms-c `:8450`, kms-d `:8451`). The test scripts reach them as `psk://127.0.0.1:8448` URLs (`ci/http.sh`: `openssl s_client`, curl has no TLS-PSK), so the whole SKIP suite runs over TLS-PSK; `make test-psk` adds the TLS-PSK specifics.
 
-**FIPS 140-3.** All of doronicum's cryptography (TLS, HKDF, HMAC, random keys) comes from the Go standard library, so it runs in Go's FIPS 140-3 mode. `make build FIPS=1` (release `doronicum-fips-*`, image `make up… FIPS=1`) builds with `GOFIPS140=v1.0.0`, the CMVP-certified Go Cryptographic Module, with FIPS mode on; any build runs in FIPS mode with `GODEBUG=fips140=on`. The log says which (`[CONF] FIPS 140-3 mode=true`). In FIPS mode TLS is restricted to approved algorithms (see [Certificates](#certificates)), and tlsx (TLS-PSK, `TLS_IMPL=tlsx`) refuses to start: it implements its handshakes outside the module. `make test` and CI run the Go tests with `GODEBUG=fips140=only`, which fails on any non-approved algorithm (the PKI tool `qkdpki` is outside FIPS: it writes the 3DES `.p12` bundles encryptors import, so its tests skip in that mode), and CI runs every sequence except the tlsx and psk cells with the FIPS build.
+**FIPS 140-3.** All of doronicum's cryptography (TLS, HKDF, HMAC, random keys) comes from the Go standard library, so it runs in Go's FIPS 140-3 mode. `make build FIPS=1` (release `doronicum-fips-*`, image `make up… FIPS=1`) builds with `GOFIPS140=v1.0.0`, the CMVP-validated Go Cryptographic Module, with FIPS mode on; any build runs in FIPS mode with `GODEBUG=fips140=on`. The log says which (`[CONF] FIPS 140-3 mode=true`). In FIPS mode TLS is restricted to approved algorithms (see [Certificates](#certificates)), and tlsx (TLS-PSK, `TLS_IMPL=tlsx`) refuses to start: it implements its handshakes outside the module. `make test` and CI run the Go tests with `GODEBUG=fips140=only`, which fails on any non-approved algorithm (the PKI tool `qkdpki` is outside FIPS: it writes the 3DES `.p12` bundles encryptors import, so its tests skip in that mode), and CI runs every sequence except the tlsx and psk cells with the FIPS build.
 
 ```bash
-make build FIPS=1               # FIPS 140-3: certified Go Cryptographic Module v1.0.0, FIPS mode on
+make build FIPS=1               # FIPS 140-3: validated Go Cryptographic Module v1.0.0, FIPS mode on
 ```
 
 ---

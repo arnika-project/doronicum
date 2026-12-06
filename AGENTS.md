@@ -208,7 +208,7 @@ Run `make enc-<name>-<protocol>-tls` first, then the row.
 | --- | --- | --- |
 | `FRONT` | `none` (default), `tls`, `tlsx`, `caddy` | what serves the SAE ports: plain HTTP only, built-in TLS (crypto/tls), built-in TLS (tlsx), Caddy |
 | `PSK` | empty, `1` | adds SKIP over TLS-PSK ports |
-| `FIPS` | empty, `1` | FIPS 140-3 build (certified Go Cryptographic Module); refuses `tlsx`/TLS-PSK |
+| `FIPS` | empty, `1` | FIPS 140-3 build (validated Go Cryptographic Module); refuses `tlsx`/TLS-PSK |
 | `DEBUG` | `true` | full request/response logging (key material) |
 | `FREEZE_A`…`FREEZE_D` | `<SAE ID>`, `both`, `skip`, `interop`, `all` | accept, never answer |
 | `KEY_SEED_AB`, `KEY_SEED_CD` | 64 hex chars | the link seeds (default: doronicum's built-in seed, the same on every `up`) |

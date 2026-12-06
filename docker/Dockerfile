@@ -14,7 +14,7 @@ COPY cmd ./cmd
 
 ARG VERSION=dev
 ARG TAGS=""
-# off, or v1.0.0: the CMVP-certified Go Cryptographic Module, FIPS 140-3 mode on by default
+# off, or v1.0.0: the CMVP-validated Go Cryptographic Module, FIPS 140-3 mode on by default
 ARG GOFIPS140=off
 ARG TARGETOS TARGETARCH
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOFIPS140=${GOFIPS140} go build -tags "${TAGS}" -trimpath -ldflags "-w -s -X 'main.Version=${VERSION}'" -o /doronicum . && \

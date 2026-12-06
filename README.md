@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/DORONICUM-logo_1024_fl.svg" width="180" alt="doronicum logo: a yellow doronicum flower"></p>
 
-# doronicum
+<h1 align="center"><img src="docs/img/doronicum-wordmark.svg" width="335" alt="doronicum"></h1>
 
 doronicum is a **QKD KMS simulator**. It serves keys over **ETSI GS QKD 014 v1.1.1** and **SKIP** (Secure Key Integration Protocol, draft-singh-skip-00), and passes keys between QKD networks with **ETSI GS QKD 020 v1.1.1**, so that QKD key consumers — encryptors, firewalls, routers, switches, [Arnika](https://github.com/arnika-project/arnika) — can be tested without QKD hardware.
 It is **not** a production KMS: keys are pseudo-random and held in memory.

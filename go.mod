@@ -1,6 +1,6 @@
 module github.com/arnika-project/doronicum
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/cB-Sigma/tlsx v0.6.0

@@ -6,8 +6,6 @@ abstract: "doronicum simulates a QKD key management system so that encryptors ca
 authors:
   - name: "Arnika Project"
     website: "https://github.com/arnika-project"
-  - name: "XBC-Digital GmbH"
-    website: "https://xbc-digital.com/quantum-communication"
 version: "v0.0.6"
 date-released: "2026-12-04"
 license: Apache-2.0

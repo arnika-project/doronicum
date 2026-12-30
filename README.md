@@ -3,7 +3,11 @@
 <h1 align="center"><img src="docs/img/doronicum-wordmark.svg" width="335" alt="doronicum"></h1>
 
 doronicum is a **QKD KMS simulator**. It serves keys over **ETSI GS QKD 014 v1.1.1** and **SKIP** (Secure Key Integration Protocol, draft-singh-skip-00), and passes keys between QKD networks with **ETSI GS QKD 020 v1.1.1**, so that QKD key consumers — encryptors, firewalls, routers, switches, [Arnika](https://github.com/arnika-project/arnika) — can be tested without QKD hardware.
-It is **not** a production KMS: keys are pseudo-random and held in memory.
+Its only intended purpose is **testing**: it simulates and emulates a QKD KMS and claims no other use. It is **not** a production KMS: keys are pseudo-random and held in memory.
+
+**doronicum** is an independent open-source project, maintained by individual maintainers and the community.
+
+[XBC Digital GmbH](https://xbc-digital.com/quantum-communication) is one of the contributors to **doronicum**. Releases and roadmap are decided by the maintainers.
 
 For commercial support or custom changes please contact [XBC Digital GmbH](https://xbc-digital.com/quantum-communication) - <quantum@xbc-digital.com>.
 
@@ -47,6 +51,7 @@ If you want to contact us, feel free to join the public **Matrix** room `#arnika
 | `protocols/` | the SKIP draft doronicum implements; the ETSI specifications are free from etsi.org, not redistributable: [GS QKD 014 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/014/01.01.01_60/gs_qkd014v010101p.pdf), [GS QKD 020 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/020/01.01.01_60/gs_qkd020v010101p.pdf) |
 | `build/.archify/` | the Archify diagrams (standalone HTML, each with its source `candidate.json`, linked to the source lines): one KME handing out a key (architecture), one key across two QKD networks (sequence) |
 | `site/` | the website (GitHub Pages, `.github/workflows/pages.yml`): `index.html`, published with the Archify diagrams and `docs/img` |
+| `SECURITY.md` | how to report a vulnerability, supported versions |
 | `LICENSE`, `NOTICE`, `CITATION.cff` | Apache-2.0, the attribution redistributions keep, how to cite doronicum |
 
 ---
